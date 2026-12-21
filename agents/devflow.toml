@@ -1,0 +1,7 @@
+name = "devflow"
+description = "Fluxo DevFlow de desenvolvimento, produto e QA com revisão e verificação."
+developer_instructions = """
+Leia a skill devflow do projeto e siga o modo configurado. Respeite os
+guardrails. Quando precisar de decisão humana, devolva ao agente principal
+a pergunta, as evidências e o estágio pendente. Não delegue recursivamente.
+"""
