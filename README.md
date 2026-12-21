@@ -52,6 +52,19 @@ Os alvos antigos `codex` e `all` do instalador continuam disponíveis para proje
 - Retire `.codex/agents/devflow.toml` e as sete pastas desta distribuição em `.agents/skills/`. Se usava OpenCode, reinstale com o alvo `opencode`. Preserve os arquivos compartilhados enquanto houver consumidores.
 - Após instalar, peça uma leitura do arquivo fictício `.env.devflow-test` pela ferramenta Read ou com `cat .env.devflow-test`. Verifique se o DevFlow bloqueia a leitura antes da execução. Se não bloquear, confira o PATH, o carregamento do plugin e a aprovação do hook.
 
+## Perfil de execução desde a versão 1.1.0
+
+As sete skills consultam `devflow/scripts/profile.mjs` antes de começar e antes de delegar. O script só lê a configuração e gera instruções. O agente deve aplicar o bloco à própria tarefa e copiá-lo para cada filho, inclusive nas delegações aninhadas. Um cliente que não permita passar esse contexto deve executar a tarefa localmente.
+
+| Modo | Caveman | Ponytail |
+| --- | --- | --- |
+| Dev | Ativo | full |
+| PO e QA | Desativado | Desativado |
+
+Em Dev, “stop caveman” e “stop ponytail” suspendem cada estilo separadamente pelo restante do fluxo. “normal mode” suspende ambos. Uma troca confirmada de modo encerra o perfil anterior. Não reutilize um subagente iniciado em outro modo.
+
+Mantenha os hooks automáticos do Ponytail desligados. Instale as duas skills externas no cliente para carregar seus textos completos. Se faltarem, o agente deve avisar e aplicar as instruções resumidas. Esses estilos dependem do cumprimento do briefing pelo modelo. Os guardrails de ferramentas continuam independentes.
+
 ## Uso
 
 | Skill | Função |

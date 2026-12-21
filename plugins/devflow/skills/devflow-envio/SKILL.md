@@ -5,6 +5,21 @@ description: Envia uma atualização ou entrega do devflow (atividade, documento
 
 # Envio
 
+## Perfil e delegação
+
+Antes de iniciar e antes de cada delegação autorizada, execute `node "<base>/../devflow/scripts/profile.mjs" auto`.
+Substitua <base> pelo diretório absoluto deste SKILL.md. Use o resultado como instrução local.
+Se falhar ou divergir do modo inicial, pare e confira a configuração. Nunca presuma herança de contexto.
+Inclua a saída integral no início do prompt de cada subagente, inclusive Explore, revisão, testes e
+delegações via Superpowers. Exija o mesmo nas delegações seguintes. Se não puder transmitir o bloco,
+execute localmente. Não conceda permissões extras. Não reutilize subagentes de outro modo.
+
+Em Dev, use as skills indicadas pelo nome disponível no cliente (caveman e ponytail full).
+Respeite "stop caveman" e "stop ponytail" acrescentando --stop-caveman e --stop-ponytail,
+respectivamente, inclusive nas chamadas seguintes do fluxo. "normal mode" usa ambas as opções.
+Ao sair de Dev ou encerrar a tarefa principal, encerre os dois estilos mesmo na mesma conversa.
+PO e QA suspendem qualquer estilo Dev anterior. Não altere hooks ou preferências persistentes.
+
 Use as ferramentas equivalentes do cliente ativo. Nomes devflow-* referem-se a skills. Se uma integração faltar, informe a limitação e não simule resultados. Respeite bloqueios dos guardrails. Ações negadas exigem intervenção manual.
 
 Envio: pedido atual do usuário

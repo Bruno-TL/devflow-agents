@@ -1,9 +1,24 @@
 ---
 name: devflow
-description: Fluxo de desenvolvimento completo, do início ao fim (brainstorm → plano → build → TDD → code review → big o → code review dev → security → finalizar), usando Superpowers com estilo caveman e ponytail. Use quando o usuário escrever "use o fluxo de desenvolvimento", "utilize o fluxo de desenvolvimento", digitar $devflow, pedir "devflow" ou pedir para tocar uma feature pelo fluxo inteiro.
+description: Fluxo de desenvolvimento completo, do início ao fim (brainstorm → plano → build → TDD → code review → big o → code review dev → security → finalizar), usando Superpowers com estilo caveman e ponytail apenas em Dev. Use quando o usuário escrever "use o fluxo de desenvolvimento", "utilize o fluxo de desenvolvimento", digitar $devflow, pedir "devflow" ou pedir para tocar uma feature pelo fluxo inteiro.
 ---
 
 # Devflow
+
+## Perfil e delegação
+
+Antes de iniciar e antes de cada delegação autorizada, execute `node "<base>/scripts/profile.mjs" auto`.
+Substitua <base> pelo diretório absoluto deste SKILL.md. Use o resultado como instrução local.
+Se falhar ou divergir do modo inicial, pare e confira a configuração. Nunca presuma herança de contexto.
+Inclua a saída integral no início do prompt de cada subagente, inclusive Explore, revisão, testes e
+delegações via Superpowers. Exija o mesmo nas delegações seguintes. Se não puder transmitir o bloco,
+execute localmente. Não conceda permissões extras. Não reutilize subagentes de outro modo.
+
+Em Dev, use as skills indicadas pelo nome disponível no cliente (caveman e ponytail full).
+Respeite "stop caveman" e "stop ponytail" acrescentando --stop-caveman e --stop-ponytail,
+respectivamente, inclusive nas chamadas seguintes do fluxo. "normal mode" usa ambas as opções.
+Ao sair de Dev ou encerrar a tarefa principal, encerre os dois estilos mesmo na mesma conversa.
+PO e QA suspendem qualquer estilo Dev anterior. Não altere hooks ou preferências persistentes.
 
 Use as ferramentas equivalentes do cliente ativo. Nomes devflow-* referem-se a skills. Se uma integração faltar, informe a limitação e não simule resultados. Respeite bloqueios dos guardrails. Ações negadas exigem intervenção manual.
 
@@ -22,13 +37,6 @@ No brainstorm esclareça escopo e critérios de aceite. Obtenha aprovação da p
 Implemente em ciclos de teste falhando, correção mínima e refatoração. Revise o diff,
 permissões, entradas e exposição de dados. Execute testes e relate as evidências.
 Só delegue com autorização e suporte do cliente. Não pule aprovações.
-
-## 0. Modos (sempre primeiro)
-
-1. Invoque `caveman:caveman`: respostas curtas e diretas durante todo o fluxo.
-2. Invoque `ponytail:ponytail` (nível `full`): a menor mudança que resolve a tarefa, sem over-engineering.
-
-Os dois valem até o fim. Se o usuário disser `stop caveman` ou `stop ponytail`, desligue só aquele modo.
 
 ## Estágios
 
