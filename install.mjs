@@ -14,8 +14,8 @@ function copy(from,to) {
     for (const name of fs.readdirSync(src)) copy(path.join(from,name),path.join(to,name))
   } else files.set(to,fs.readFileSync(src))
 }
-copy('skills','.agents/skills')
-copy('guards','.devflow/guards')
+copy('plugins/devflow/skills',target === 'opencode' ? '.opencode/skills' : '.agents/skills')
+copy('plugins/devflow/guards','.devflow/guards')
 if (target !== 'opencode') {
   copy('agents/devflow.toml','.codex/agents/devflow.toml')
   const hook = '.codex/hooks.json'

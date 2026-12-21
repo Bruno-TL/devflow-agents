@@ -1,0 +1,9 @@
+{
+  "name": "devflow",
+  "version": "1.0.0",
+  "description": "Desenvolvimento, produto e QA com revisão de código, análise Big O e guardrails por modo.",
+  "author": {
+    "name": "Bruno-TL"
+  },
+  "repository": "https://github.com/Bruno-TL/devflow-agents"
+}

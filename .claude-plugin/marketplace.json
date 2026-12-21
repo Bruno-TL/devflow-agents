@@ -1,0 +1,15 @@
+{
+  "name": "devflow-agents",
+  "plugins": [
+    {
+      "name": "devflow",
+      "source": "./plugins/devflow"
+    }
+  ],
+  "owner": {
+    "name": "Bruno-TL"
+  },
+  "metadata": {
+    "description": "Skills e guardrails DevFlow para desenvolvimento, produto e QA."
+  }
+}

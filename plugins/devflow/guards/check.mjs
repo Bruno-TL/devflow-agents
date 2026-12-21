@@ -54,7 +54,7 @@ export function check(tool, args, cwd=process.cwd(), base=os.homedir()) {
     return
   }
   if (['read','write','edit','multiedit','notebookedit'].includes(name))
-    return inspect(args.filePath ?? args.file_path ?? args.path,args.content ?? args.newString ?? args.new_string ?? JSON.stringify(args.edits ?? []),name !== 'read')
+    return inspect(args.filePath ?? args.file_path ?? args.notebook_path ?? args.path,args.content ?? args.newString ?? args.new_string ?? args.new_source ?? JSON.stringify(args.edits ?? []),name !== 'read')
   if (['bash','shell','powershell','exec_command'].includes(name)) {
     const cmd = args.command ?? args.cmd
     if (!cmd || SSH_CMD.test(cmd) || RSYNC_REMOTE.test(cmd) || KEY_PATH.test(cmd) || isDelete(cmd) ||

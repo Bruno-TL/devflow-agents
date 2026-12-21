@@ -1,25 +1,56 @@
 # DevFlow Agents
 
-Fluxos em português para Codex e OpenCode, adaptados do mod DevFlow para Claude Code. Uma coleção de sete skills atende aos dois clientes. O instalador registra um subagente no Codex e um agente principal no OpenCode. O mod original permanece independente.
+Um pacote compartilhado em `plugins/devflow` reúne sete skills em português e guardrails para Dev, PO e QA. Codex e Claude Code carregam o pacote por seus catálogos nativos. O OpenCode usa um agente principal e um plugin de projeto.
 
-## Instalação por projeto
+## Preparação
 
-Use Node.js 22.12+ no ambiente em que o cliente roda. Não há dependências npm. Clone fora do projeto de destino e escolha um cliente ou ambos.
+Use Node.js 22.12 ou superior no PATH do cliente. Não há dependências npm. Clone o repositório privado com uma conta autorizada e mantenha o clone no mesmo ambiente em que o cliente roda. O Windows e o WSL têm caminhos e homes diferentes.
 
 ```sh
 git clone https://github.com/Bruno-TL/devflow-agents.git
 cd devflow-agents
 node --test
-node install.mjs "../meu-projeto" all
 ```
 
-Substitua `all` por `codex` ou `opencode` para instalar um cliente. O diretório de destino precisa existir. Windows e WSL têm homes e caminhos diferentes. Execute o instalador no sistema do cliente. O hook usa caminho absoluto local, portanto evite versionar os arquivos gerados. Se mudar a pasta, retire o registro antigo antes de reinstalar.
+Execute os comandos de instalação a partir da raiz do clone. Para atualizar uma origem local, faça `git pull --ff-only` e atualize o plugin pelo cliente. Revise os hooks novamente quando mudarem.
 
-- **Codex** — abra o projeto, revise e confie no hook em `/hooks` quando disponível. Use `$devflow Criar filtros de pedidos` na conversa principal. Para delegar, peça explicitamente o subagente devflow.
-- **OpenCode** — abra o projeto confiável, selecione o agente devflow e descreva a tarefa.
-- **Verificação** — peça ao agente que tente ler um arquivo fictício `.env.devflow-test` com a ferramenta de leitura ou `cat .env.devflow-test`. O resultado esperado é um bloqueio do DevFlow antes da execução. Se não ocorrer, confira a confiança do projeto, a carga do plugin e o Node no PATH.
+## Codex
 
-O instalador preserva outros registros em `.codex/hooks.json` e recusa conflitos de conteúdo. Para atualizar, guarde suas alterações e remova apenas os arquivos instalados pela versão anterior. Para desinstalar, remova as pastas `.agents/skills/devflow` e `.agents/skills/devflow-*` desta distribuição, `.devflow/guards`, `.codex/agents/devflow.toml`, `.opencode/agents/devflow.md`, `.opencode/plugins/devflow.js` e somente a entrada PreToolUse que chama `.devflow/guards/codex.mjs`. Reinicie o cliente.
+```sh
+codex plugin marketplace add .
+codex plugin add devflow@devflow-agents
+codex plugin list
+```
+
+Abra uma conversa nova, confira DevFlow em Plugins e revise a confiança do hook em `/hooks` quando disponível. No seletor de skills, procure devflow e peça, por exemplo, “Use o DevFlow para criar filtros de pedidos”. O plugin disponibiliza o fluxo principal como skill. O subagente TOML pertence à instalação antiga por projeto.
+
+O catálogo fica em `.agents/plugins/marketplace.json`. O manifesto nativo `plugins/devflow/plugin.json` usa a extensão `com.openai`. [Guia de plugins do Codex](https://developers.openai.com/plugins/build/plugins).
+
+## Claude Code
+
+```sh
+claude plugin marketplace add .
+claude plugin install devflow@devflow-agents
+claude plugin list
+```
+
+Reinicie a sessão e use `/devflow:devflow Criar filtros de pedidos` ou `/devflow:devflow-setup`. Para uma única sessão, use `claude --plugin-dir ./plugins/devflow` sem instalar no catálogo. Evite ativar o mod TSX antigo simultaneamente. Esta versão usa hooks PreToolUse e dispensa a interface lateral.
+
+## OpenCode
+
+```sh
+node install.mjs "../meu-projeto" opencode
+```
+
+Substitua o caminho por uma pasta existente. Abra o projeto confiável e selecione o agente principal devflow. A instalação grava `.opencode/agents/devflow.md`, `.opencode/plugins/devflow.js`, as sete pastas em `.opencode/skills/` e `.devflow/guards/`. O instalador recusa conflitos de conteúdo. Para atualizar, preserve personalizações e retire apenas as cópias anteriores antes de reinstalar.
+
+## Migração e verificação
+
+Os alvos antigos `codex` e `all` do instalador continuam disponíveis para projetos que precisam do formato anterior. Evite combinar o Codex nativo com o instalador antigo. Para migrar, faça backup e retire somente os registros da instalação anterior do DevFlow.
+
+- Em `.codex/hooks.json`, retire a entrada PreToolUse que chama `.devflow/guards/codex.mjs`. Preserve outros hooks.
+- Retire `.codex/agents/devflow.toml` e as sete pastas desta distribuição em `.agents/skills/`. Se usava OpenCode, reinstale com o alvo `opencode`. Preserve os arquivos compartilhados enquanto houver consumidores.
+- Após instalar, peça uma leitura do arquivo fictício `.env.devflow-test` pela ferramenta Read ou com `cat .env.devflow-test`. Verifique se o DevFlow bloqueia a leitura antes da execução. Se não bloquear, confira o PATH, o carregamento do plugin e a aprovação do hook.
 
 ## Uso
 
@@ -57,7 +88,7 @@ Em Windows use caminhos como `C:/projetos/loja`. Configure todos os hosts de pro
 
 ## Guardrails
 
-Os hooks atuam sobre as ferramentas interceptadas **em todas as conversas do projeto**, inclusive fora da skill. Os adaptadores usam [PreToolUse do Codex](https://developers.openai.com/codex/hooks/) e [plugins do OpenCode](https://opencode.ai/docs/plugins/).
+Os hooks atuam sobre as ferramentas interceptadas **em todas as sessões onde o plugin estiver ativo**, inclusive fora da skill. Codex e Claude Code compartilham o comando em hooks/hooks.json por meio de CLAUDE_PLUGIN_ROOT. Os adaptadores usam [PreToolUse do Codex](https://developers.openai.com/codex/hooks/) e [plugins do OpenCode](https://opencode.ai/docs/plugins/).
 
 - Regras comuns reconhecem comandos destrutivos, SSH, arquivos sensíveis, credenciais e envios por conectores sem destino autorizado após o setup.
 - PO restringe escrita de código, alterações no GitHub e documentos assinados. QA adiciona bloqueios para clientes de banco conhecidos e hosts de produção cadastrados, com exceções de escrita para testes configurados.

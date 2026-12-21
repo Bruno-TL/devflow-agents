@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { check } from '../guards/check.mjs'
+import { check } from '../plugins/devflow/guards/check.mjs'
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(),'devflow test '))
 const cfg = path.join(home,'system-design/devflow.json')
