@@ -1,3 +1,4 @@
+import {pathToFileURL} from 'node:url'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -58,4 +59,53 @@ test('OpenCode instala as mesmas skills sem duplicá-las no Codex',t=>{
     assert.equal(fs.readFileSync(dest+'/.opencode/skills/'+file,'utf8'),fs.readFileSync(root+'/skills/'+file,'utf8'))
   }
   assert.match(fs.readFileSync(dest+'/.opencode/agents/devflow.md','utf8'),/mode: primary/)
+})
+
+test('OpenCode V2 gera orquestrador e especialistas sem modelos fixos',async t=>{
+  const dest=temp(t)
+  const result=spawnSync(process.execPath,['install.mjs',dest,'opencode'],{
+    encoding:'utf8',env:{...process.env,HOME:dest,USERPROFILE:dest}
+  })
+  assert.equal(result.status,0,result.stderr)
+  const dir=dest+'/.opencode/agents/'
+  assert.equal(fs.readdirSync(dir).length,13)
+  for(const file of fs.readdirSync(dir)){
+    const text=fs.readFileSync(dir+file,'utf8')
+    assert.doesNotMatch(text,/^model:/m)
+    if(file==='devflow.md') continue
+    assert.match(text,/mode: subagent/)
+    assert.match(text,/action: "subagent"\s+resource: "\*"\s+effect: deny/)
+    if(/review|security|big-o/.test(file)){
+      for(const action of ['edit','shell'])
+        assert.ok(text.includes('action: "'+action+'"\n    resource: "*"\n    effect: deny'))
+    }
+  }
+  const {default:plugin}=await import(pathToFileURL(dest+'/.opencode/plugins/devflow.js'))
+  let before
+  await plugin.setup({location:{directory:dest},tool:{hook(event,cb){assert.equal(event,'execute.before');before=cb}}})
+  assert.throws(()=>before({tool:'read',input:{path:'.env'}}),/DevFlow/)
+  assert.doesNotThrow(()=>before({tool:'read',input:{path:'README.md'}}))
+})
+
+test('instalação global V2 respeita XDG, perfis, arquivos do usuário e idempotência',async t=>{
+  const home=temp(t)
+  const config=path.join(home,'config','opencode')
+  fs.mkdirSync(config,{recursive:true})
+  fs.writeFileSync(path.join(config,'opencode.json'),'{}')
+  const install=()=>spawnSync(process.execPath,['install.mjs','--global','opencode'],{
+    encoding:'utf8',env:{...process.env,HOME:home,USERPROFILE:home,XDG_CONFIG_HOME:path.join(home,'config')}
+  })
+  for(let i=0;i<2;i++){
+    const result=install()
+    assert.equal(result.status,0,result.stderr)
+  }
+  assert.equal(fs.readFileSync(path.join(config,'opencode.json'),'utf8'),'{}')
+  assert.equal(fs.readdirSync(path.join(config,'agents')).length,13)
+  assert.equal(fs.readdirSync(path.join(config,'skills')).length,7)
+  const plugin=await import(pathToFileURL(path.join(config,'plugins/devflow.js')))
+  assert.equal(plugin.default.id,'devflow')
+  const agent=path.join(config,'agents/devflow.md')
+  fs.writeFileSync(agent,'personalizado')
+  assert.notEqual(install().status,0)
+  assert.equal(fs.readFileSync(agent,'utf8'),'personalizado')
 })

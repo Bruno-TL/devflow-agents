@@ -1,12 +1,17 @@
+import { openCodeAgents, readConfig } from './plugins/devflow/skills/devflow/scripts/models.mjs'
+import os from 'node:os'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const [folder, target='all'] = process.argv.slice(2)
-if (!folder || !['codex','opencode','all'].includes(target) || !fs.statSync(folder).isDirectory())
-  throw Error('Uso: node install.mjs <pasta existente> [codex|opencode|all]')
+const globalV2 = folder==='--global' && target==='opencode'
+if ((folder==='--global' && !globalV2) || !folder || !['codex','opencode','opencode-v1','all'].includes(target) || (!globalV2 && !fs.statSync(folder).isDirectory()))
+  throw Error('Uso: node install.mjs --global opencode ou node install.mjs <pasta existente> [codex|opencode|opencode-v1|all]')
 const source = fileURLToPath(new URL('.',import.meta.url))
-const root = fs.realpathSync(folder)
+const configDir = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(),'.config'),'opencode')
+if (globalV2) fs.mkdirSync(configDir,{recursive:true})
+const root = fs.realpathSync(globalV2?configDir:folder)
 const files = new Map()
 function copy(from,to) {
   const src = path.join(source,from)
@@ -14,9 +19,9 @@ function copy(from,to) {
     for (const name of fs.readdirSync(src)) copy(path.join(from,name),path.join(to,name))
   } else files.set(to,fs.readFileSync(src))
 }
-copy('plugins/devflow/skills',target === 'opencode' ? '.opencode/skills' : '.agents/skills')
+copy('plugins/devflow/skills',target.startsWith('opencode') ? '.opencode/skills' : '.agents/skills')
 copy('plugins/devflow/guards','.devflow/guards')
-if (target !== 'opencode') {
+if (!target.startsWith('opencode')) {
   copy('agents/devflow.toml','.codex/agents/devflow.toml')
   const hook = '.codex/hooks.json'
   const dst = path.join(root,hook)
@@ -30,10 +35,31 @@ if (target !== 'opencode') {
     files.set(hook,Buffer.from(JSON.stringify(config,null,2)+'\n'))
   }
 }
-if (target !== 'codex') {
+if (target === 'opencode') {
+  const relative = globalV2 ? '..' : '../..'
+  files.set('.opencode/plugins/devflow.js',Buffer.from("export { default } from '"+relative+"/.devflow/guards/opencode-v2.mjs'\n"))
+  copy('agents/devflow.md','.opencode/agents/devflow.md')
+  for (const [name,{description,system,model,permissions}] of Object.entries(openCodeAgents(readConfig(),true))) {
+    const lines=['---','description: '+JSON.stringify(description),'mode: subagent']
+    if(model) lines.push('model: '+JSON.stringify(model))
+    lines.push('permissions:')
+    for(const p of permissions) lines.push('  - action: '+JSON.stringify(p.action),'    resource: "*"','    effect: '+p.effect)
+    lines.push('---','',system,'')
+    files.set('.opencode/agents/'+name+'.md',Buffer.from(lines.join('\n')))
+  }
+} else if (target !== 'codex') {
+  copy('plugins/devflow/skills/devflow/scripts/roles.mjs','.devflow/skills/devflow/scripts/roles.mjs')
   copy('plugins/devflow/skills/devflow/scripts/models.mjs','.devflow/skills/devflow/scripts/models.mjs')
   copy('agents/devflow.md','.opencode/agents/devflow.md')
   files.set('.opencode/plugins/devflow.js',Buffer.from("export { DevFlow } from '../../.devflow/guards/opencode.mjs'\n"))
+}
+if (globalV2) {
+  for (const [file,data] of [...files]) {
+    if (file.replaceAll('\\','/').startsWith('.opencode/')) {
+      files.delete(file)
+      files.set(file.slice('.opencode/'.length),data)
+    }
+  }
 }
 for (const [file,data] of files) {
   const dst = path.join(root,file)

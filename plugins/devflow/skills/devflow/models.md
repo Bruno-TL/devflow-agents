@@ -11,7 +11,7 @@ Resolva cada tarefa separadamente, inclusive revisões, subtarefas aninhadas e d
 
 - Codex: abra contexto novo com `fork_turns=false` ou `"none"` conforme a ferramenta. Passe `model` na criação, omitindo o campo para herança. Use o catálogo de modelos delegáveis. Respeite as restrições de autorização do cliente.
 - Claude Code: use Agent com o alias em `model`. Para herdar, omita o campo em um agente sem modelo fixo. Para revisar o plano, use um agente somente leitura com o plano e a especificação no prompt.
-- OpenCode: use Task com `subagent_type` igual a `agent` retornado. O plugin registra os nomes devflow-worker-* e devflow-reviewer-* ao iniciar o projeto. Após mudar o setup, reinicie a sessão. Confira se o agente existe antes de delegar. Para fallback use o equivalente com sufixo inherit.
+- OpenCode: na V2 use a ferramenta `subagent` com o parâmetro `agent` igual ao nome retornado pelo seletor. Deixe o perfil determinar o modelo e omita o parâmetro model. Na V1 use Task com `subagent_type` igual ao nome retornado. O nome padrão é devflow-<etapa>, sem sufixo. Um nível configurado acrescenta -fast, -standard ou -advanced. No V2 regenere os agentes com o instalador após mudar modelos e abra nova sessão. Na V1 reinicie o projeto. Confira a disponibilidade do agente. Para herança use o nome sem sufixo.
 
 ## Setup de modelos
 

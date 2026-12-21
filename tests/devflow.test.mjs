@@ -65,6 +65,6 @@ test('preserva hooks existentes, instala duas vezes e executa os adaptadores',as
   const settings={agent:{other:{mode:'primary'}}}
   await plugin.config(settings)
   assert.equal(settings.agent.other.mode,'primary')
-  assert.equal(settings.agent['devflow-reviewer-inherit'].permission.edit,'deny')
+  assert.equal(settings.agent['devflow-plan-review'].permission.edit,'deny')
   await assert.rejects(plugin['tool.execute.before']({tool:'bash'},{args:{command:'rm example'}}),/DevFlow/)
 })

@@ -36,13 +36,37 @@ claude plugin list
 
 Reinicie a sessão e use `/devflow:devflow Criar filtros de pedidos` ou `/devflow:devflow-setup`. Para uma única sessão, use `claude --plugin-dir ./plugins/devflow` sem instalar no catálogo. Evite ativar o mod TSX antigo simultaneamente. Esta versão usa hooks PreToolUse e dispensa a interface lateral.
 
-## OpenCode
+## OpenCode V2
+
+Para instalar globalmente, rode na raiz deste repositório em cada ambiente que usa OpenCode. Windows e WSL têm instalações separadas.
+
+```sh
+node install.mjs --global opencode
+opencode debug agents --standalone
+opencode
+```
+
+A instalação usa `$XDG_CONFIG_HOME/opencode` ou `~/.config/opencode`. O comando de verificação deve listar um agente principal DevFlow e pelo menos doze especialistas. O plugin registra o guardrail antes das ferramentas em toda sessão que o carrega. Use o agente devflow para iniciar a orquestração. A instalação não altera a escolha padrão do usuário. Evite duplicar as instalações global e local. Para atualizar, preserve suas alterações e retire apenas os arquivos anteriores do DevFlow caso o instalador detecte conflitos.
+
+Para instalar somente em um projeto:
 
 ```sh
 node install.mjs "../meu-projeto" opencode
 ```
 
-Substitua o caminho por uma pasta existente. Abra o projeto confiável e selecione o agente principal devflow. A instalação grava `.opencode/agents/devflow.md`, `.opencode/plugins/devflow.js`, as sete pastas em `.opencode/skills/` e `.devflow/guards/`, além de `.devflow/skills/devflow/scripts/models.mjs`. O instalador recusa conflitos de conteúdo. Para atualizar, preserve personalizações e retire apenas as cópias anteriores antes de reinstalar.
+O alvo opencode usa a V2. Para a V1 use opencode-v1. O alvo legado all mantém a integração V1. No diretório do projeto, execute `opencode debug agents --standalone` para conferir a V2.
+
+O agente principal devflow recebe o pedido, coleta as decisões e delega a especialistas. Cada agente tem um prompt próprio. Sem configuração de modelo, cada subagente herda o modelo da sessão. Os revisores recebem o diff e não podem editar, executar shell ou criar subagentes.
+
+| Etapa | Agentes |
+| --- | --- |
+| Descoberta e plano | devflow-brainstorm, devflow-plan, devflow-plan-review |
+| Implementação e testes | devflow-build, devflow-tdd |
+| Revisão | devflow-review, devflow-big-o, devflow-security |
+| Documentos e entrega | devflow-docs, devflow-finish |
+| Produto e qualidade | devflow-po, devflow-qa |
+
+Substitua o caminho por uma pasta existente. Abra o projeto confiável e selecione o agente principal devflow. A instalação grava os agentes em `.opencode/agents/`, `.opencode/plugins/devflow.js`, as sete pastas em `.opencode/skills/` e `.devflow/guards/`, além dos auxiliares de seleção na instalação V1. O instalador recusa conflitos de conteúdo. Para atualizar, preserve personalizações e retire apenas as cópias anteriores antes de reinstalar.
 
 ## Migração e verificação
 
@@ -63,7 +87,7 @@ Peça “use devflow-setup modelos” para ajustar as três plataformas. O [guia
 | TDD, PO, QA e finalização | standard |
 | Documentação | fast |
 
-O agente classifica a tarefa e executa o seletor antes de delegar. O script devolve os parâmetros de chamada. A disponibilidade e a autorização dependem do cliente. No OpenCode, configure IDs do provedor para sair da herança e reabra o projeto. O plugin registra os perfis na inicialização. Não é necessário habilitar hooks do Ponytail.
+O agente classifica a tarefa e executa o seletor antes de delegar. O script devolve os parâmetros de chamada. A disponibilidade e a autorização dependem do cliente. No OpenCode, configure IDs do provedor para sair da herança e reabra o projeto. Na V2, regenere os perfis com o instalador quando mudar modelos. A V1 registra os perfis na inicialização. Não é necessário habilitar hooks do Ponytail.
 
 Para simular a escolha na raiz do repositório sem chamar um modelo:
 

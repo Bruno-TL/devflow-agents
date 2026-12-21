@@ -1,3 +1,4 @@
+import { makeRole, roleName } from './roles.mjs'
 import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -76,23 +77,19 @@ export function route(cfg,client,task,complexity='medium',attempt=1) {
   if(attempt>=4 && tier!=='inherit') tier=tiers[Math.min(2,tiers.indexOf(tier)+1)]
   const model=tier==='inherit'||m[tier]==='inherit'?null:m[tier]??null
   const result={client,task,complexity,attempt,tier,model}
-  if(client==='opencode') result.agent='devflow-'+(task==='plan-review'?'reviewer-':'worker-')+(model?tier:'inherit')
+  if(client==='opencode') result.agent=roleName(task,model?tier:'inherit')
   return result
 }
 
-export function openCodeAgents(cfg) {
+export function openCodeAgents(cfg,v2=false) {
   validate(cfg.models??{})
   const out={}
-  for(const tier of [...tiers,'inherit']) {
-    const model=cfg.models?.opencode?.[tier]
-    if(tier!=='inherit' && (!model || model==='inherit' || cfg.models.opencode.enabled===false)) continue
-    for(const reviewer of [false,true]) {
-      const name='devflow-'+(reviewer?'reviewer-':'worker-')+tier
-      out[name]={
-        mode:'subagent',
-        description:reviewer?'DevFlow: revisão independente do plano, somente leitura':'DevFlow: tarefa delegada com perfil explícito',
-        ...(model?{model}:{}),
-        ...(reviewer?{permission:{'*':'deny',read:'allow',glob:'allow',grep:'allow',edit:'deny',task:'deny'}}:{})
+  for(const task of Object.keys(tasks)) {
+    out[roleName(task)]=makeRole(task,null,v2)
+    for(const complexity of ['simple','medium','complex']) {
+      for(const attempt of [1,4]) {
+        const {agent,model}=route(cfg,'opencode',task,complexity,attempt)
+        if(model) out[agent]=makeRole(task,model,v2)
       }
     }
   }
