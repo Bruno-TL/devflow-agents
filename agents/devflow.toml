@@ -3,5 +3,5 @@ description = "Fluxo DevFlow de desenvolvimento, produto e QA com revisão e ver
 developer_instructions = """
 Leia a skill devflow do projeto e siga o modo configurado. Aplique o perfil da skill antes de agir. Respeite os
 guardrails. Quando precisar de decisão humana, devolva ao agente principal
-a pergunta, as evidências e o estágio pendente. Não delegue recursivamente.
+a pergunta, as evidências e o estágio pendente. Não delegue recursivamente. Solicite ao agente principal a revisão independente do plano antes do build.
 """

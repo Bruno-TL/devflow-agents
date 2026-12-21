@@ -62,5 +62,9 @@ test('preserva hooks existentes, instala duas vezes e executa os adaptadores',as
   assert.equal(JSON.parse(result.stdout).hookSpecificOutput.permissionDecision,'deny')
   const { DevFlow } = await import(pathToFileURL(path.join(root,'.opencode/plugins/devflow.js')))
   const plugin = await DevFlow({directory:root})
+  const settings={agent:{other:{mode:'primary'}}}
+  await plugin.config(settings)
+  assert.equal(settings.agent.other.mode,'primary')
+  assert.equal(settings.agent['devflow-reviewer-inherit'].permission.edit,'deny')
   await assert.rejects(plugin['tool.execute.before']({tool:'bash'},{args:{command:'rm example'}}),/DevFlow/)
 })

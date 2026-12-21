@@ -1,11 +1,13 @@
 ---
 name: devflow-setup
-description: Configura o devflow nesta máquina — projetos, como se comunicam, AGENTS.md, guias de system-design, plugins e conectores de envio (Jira, Monday, Slack, Gmail). Use em devflow-setup, ou quando o usuário pedir para configurar o devflow, registrar um projeto ou atualizar os guias de um projeto.
+description: Configura modelos por tarefa e o devflow nesta máquina — projetos, como se comunicam, AGENTS.md, guias de system-design, plugins e conectores de envio (Jira, Monday, Slack, Gmail). Use em devflow-setup, ou quando o usuário pedir para configurar o devflow, registrar um projeto ou atualizar os guias de um projeto.
 ---
 
 # Devflow setup
 
 ## Perfil e delegação
+
+Antes de cada delegação, leia [Seleção de modelos](../devflow/models.md) e execute scripts/models.mjs conforme a etapa e a complexidade. Use o resultado nos parâmetros do cliente e repasse esta regra ao filho.
 
 Antes de iniciar e antes de cada delegação autorizada, execute `node "<base>/../devflow/scripts/profile.mjs" auto`.
 Substitua <base> pelo diretório absoluto deste SKILL.md. Use o resultado como instrução local.
@@ -33,6 +35,10 @@ Arquivos que você cuida:
 - Guias: `~/system-design/<projeto>/docs/`.
 
 Use sempre o caminho absoluto. Descubra a home com `echo $HOME`.
+
+## Configuração de modelos
+
+Siga [Setup de modelos](../devflow/models.md#setup-de-modelos) antes de escolher o caminho Dev, PO ou QA. Para um pedido só de modelos, encerre após validar a escolha. Preserve models em toda gravação posterior, inclusive P7 e Q9.
 
 ## 1. Estado atual
 

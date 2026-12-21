@@ -31,6 +31,7 @@ if (target !== 'opencode') {
   }
 }
 if (target !== 'codex') {
+  copy('plugins/devflow/skills/devflow/scripts/models.mjs','.devflow/skills/devflow/scripts/models.mjs')
   copy('agents/devflow.md','.opencode/agents/devflow.md')
   files.set('.opencode/plugins/devflow.js',Buffer.from("export { DevFlow } from '../../.devflow/guards/opencode.mjs'\n"))
 }

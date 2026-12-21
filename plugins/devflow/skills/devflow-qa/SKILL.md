@@ -7,6 +7,8 @@ description: Fluxo do QA no ciclo 1 (contexto → plano de teste → execução 
 
 ## Perfil e delegação
 
+Antes de cada delegação, leia [Seleção de modelos](../devflow/models.md) e execute scripts/models.mjs conforme a etapa e a complexidade. Use o resultado nos parâmetros do cliente e repasse esta regra ao filho.
+
 Antes de iniciar e antes de cada delegação autorizada, execute `node "<base>/../devflow/scripts/profile.mjs" qa`.
 Substitua <base> pelo diretório absoluto deste SKILL.md. Use o resultado como instrução local.
 Se falhar ou divergir do modo inicial, pare e confira a configuração. Nunca presuma herança de contexto.

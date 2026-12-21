@@ -42,7 +42,7 @@ Reinicie a sessão e use `/devflow:devflow Criar filtros de pedidos` ou `/devflo
 node install.mjs "../meu-projeto" opencode
 ```
 
-Substitua o caminho por uma pasta existente. Abra o projeto confiável e selecione o agente principal devflow. A instalação grava `.opencode/agents/devflow.md`, `.opencode/plugins/devflow.js`, as sete pastas em `.opencode/skills/` e `.devflow/guards/`. O instalador recusa conflitos de conteúdo. Para atualizar, preserve personalizações e retire apenas as cópias anteriores antes de reinstalar.
+Substitua o caminho por uma pasta existente. Abra o projeto confiável e selecione o agente principal devflow. A instalação grava `.opencode/agents/devflow.md`, `.opencode/plugins/devflow.js`, as sete pastas em `.opencode/skills/` e `.devflow/guards/`, além de `.devflow/skills/devflow/scripts/models.mjs`. O instalador recusa conflitos de conteúdo. Para atualizar, preserve personalizações e retire apenas as cópias anteriores antes de reinstalar.
 
 ## Migração e verificação
 
@@ -51,6 +51,29 @@ Os alvos antigos `codex` e `all` do instalador continuam disponíveis para proje
 - Em `.codex/hooks.json`, retire a entrada PreToolUse que chama `.devflow/guards/codex.mjs`. Preserve outros hooks.
 - Retire `.codex/agents/devflow.toml` e as sete pastas desta distribuição em `.agents/skills/`. Se usava OpenCode, reinstale com o alvo `opencode`. Preserve os arquivos compartilhados enquanto houver consumidores.
 - Após instalar, peça uma leitura do arquivo fictício `.env.devflow-test` pela ferramenta Read ou com `cat .env.devflow-test`. Verifique se o DevFlow bloqueia a leitura antes da execução. Se não bloquear, confira o PATH, o carregamento do plugin e a aprovação do hook.
+
+## Modelos e revisão do plano na versão 1.2.0
+
+Peça “use devflow-setup modelos” para ajustar as três plataformas. O [guia de seleção](plugins/devflow/skills/devflow/models.md) detalha o bloco opcional `models` de `~/system-design/devflow.json`, os padrões e a validação sem gravação. A escolha vale para novas delegações. O cliente mantém o modelo da conversa principal.
+
+| Trabalho delegado | Nível padrão |
+| --- | --- |
+| Brainstorm, planejamento, revisão do plano, Big O e segurança | advanced |
+| Implementação e revisão de código | fast, standard ou advanced conforme a complexidade |
+| TDD, PO, QA e finalização | standard |
+| Documentação | fast |
+
+O agente classifica a tarefa e executa o seletor antes de delegar. O script devolve os parâmetros de chamada. A disponibilidade e a autorização dependem do cliente. No OpenCode, configure IDs do provedor para sair da herança e reabra o projeto. O plugin registra os perfis na inicialização. Não é necessário habilitar hooks do Ponytail.
+
+Para simular a escolha na raiz do repositório sem chamar um modelo:
+
+```sh
+node plugins/devflow/skills/devflow/scripts/models.mjs codex build simple
+node plugins/devflow/skills/devflow/scripts/models.mjs claude plan-review
+node plugins/devflow/skills/devflow/scripts/models.mjs opencode security complex
+```
+
+Um subagente independente revisa o plano salvo antes da aprovação humana. Cada ajuste exige uma nova revisão. Se não houver revisor disponível, o fluxo sinaliza a pendência e aguarda decisão. Depois da revisão, o DevFlow recomenda uma estratégia de execução se o usuário ainda não escolheu.
 
 ## Perfil de execução desde a versão 1.1.0
 
