@@ -21,7 +21,7 @@ No setup de qualquer modo ofereça configurar o cliente atual ou os três. Se o 
 {
   "codex": {
     "enabled": true,
-    "fast": "gpt-6-luna",
+    "fast": "gpt-6.1-terra",
     "standard": "gpt-6.2-sol",
     "advanced": "gpt-6.3-astra",
     "tasks": {"build": "auto", "plan-review": "advanced"}

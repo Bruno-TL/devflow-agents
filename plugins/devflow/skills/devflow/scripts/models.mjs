@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 
 const tiers = ['fast','standard','advanced']
 const defaults = {
-  codex: {fast:'gpt-6-luna',standard:'gpt-6.2-sol',advanced:'gpt-6.3-astra'},
+  codex: {fast:'gpt-6.1-terra',standard:'gpt-6.2-sol',advanced:'gpt-6.3-astra'},
   claude: {fast:'haiku',standard:'sonnet',advanced:'opus'},
   opencode: {}
 }

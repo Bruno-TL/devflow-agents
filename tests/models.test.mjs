@@ -79,3 +79,9 @@ test('todas as skills orientam a delegação e o plano exige revisão anterior a
     }
   }
 })
+
+test('Codex usa Terra por padrão nas tarefas rápidas e respeita o setup',()=>{
+  assert.equal(route(config,'codex','build','simple').model,'gpt-6.1-terra')
+  assert.equal(route(config,'codex','docs').model,'gpt-6.1-terra')
+  assert.equal(route(cfg,'codex','build','simple').model,'fast-v1')
+})
