@@ -110,6 +110,7 @@ const GIT_MUT = new Set([
     'mv'
 ]);
 const DEP_VERB = /^(install|i|ci|update|upgrade|add|require|remove|uninstall)$/;
+const DEL = /^(rm|rmdir|unlink|shred)$/;
 const opt = (a)=>a.startsWith('-');
 function checkSeg(words, out, cwd, home, roots, free) {
     const isFree = (p)=>free.some((r)=>inside(p, r));
@@ -119,6 +120,8 @@ function checkSeg(words, out, cwd, home, roots, free) {
         return roots.some((r)=>inside(p, r)) || inside(p, `${home}/system-design`);
     };
     const hit = (arg)=>guarded(resolve(arg, cwd, home));
+    // Apagar uma pasta acima do projeto também apaga o projeto.
+    const covers = (arg)=>hit(arg) || roots.some((r)=>inside(r, resolve(arg, cwd, home)));
     const w = [
         ...words
     ];
@@ -172,7 +175,10 @@ function checkSeg(words, out, cwd, home, roots, free) {
         return files.find(hit) ? deny('perl -i em arquivo do projeto') : null;
     }
     if (/^(cp|install)$/.test(c)) return args.length && hit(args[args.length - 1]) ? deny(`${c} para o projeto`) : null;
-    if (/^(mv|touch|mkdir|rm|rmdir|truncate|ln)$/.test(c)) return args.find(hit) ? deny(`${c} no projeto`) : null;
+    const bulk = c === 'find' ? a.includes('-delete') : c === 'xargs' && a.some((x)=>DEL.test(x));
+    if (bulk) return guarded(cwd) || args.some(covers) ? deny(`${c} que apaga arquivos do projeto`) : null;
+    if (DEL.test(c)) return args.some(covers) ? deny(`${c} no projeto`) : null;
+    if (/^(mv|touch|mkdir|truncate|ln)$/.test(c)) return args.find(hit) ? deny(`${c} no projeto`) : null;
     if (c === 'patch' && guarded(cwd)) return deny('patch no projeto');
     return null;
 }
@@ -180,12 +186,14 @@ export function poBash(cmd, cwd, home, paths, free = []) {
     const roots = paths.map(clean);
     const fr = free.filter(Boolean).map(clean);
     let dir = cwd;
+    let asked = null;
     for (const { words, out } of parse(cmd)){
         if (words[0] === 'cd') dir = resolve(words[1] ?? home, dir, home);
         const v = checkSeg(words, out, dir, home, roots, fr);
-        if (v) return v;
+        if (v?.decision === 'deny') return v;
+        asked ??= v;
     }
-    return null;
+    return asked;
 }
 const GH_WRITE = /^(create_pull_request|push_files|create_or_update_file|merge_pull_request|create_issue|add_issue_comment|create_branch|create_repository|fork_repository|delete_file|update_pull_request|update_pull_request_branch|create_pull_request_review|add_pull_request_review_comment|issue_write|pull_request_review_write|sub_issue_write)$/;
 const ATL_WRITE = /^((jira|confluence)_)?(edit|update|transition|delete|add|remove|assign|link|move|archive)/i;

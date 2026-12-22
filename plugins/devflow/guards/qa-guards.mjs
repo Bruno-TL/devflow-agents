@@ -29,12 +29,14 @@ export const isTestRun = (cmd)=>SCRIPT.test(cmd) || isNewman(cmd) || /\bcypress(
 export function qaBash(cmd, cwd, home, paths, t) {
     if (hitsProd(cmd, t.prodHosts)) return deny('comando contra host de Production');
     if (DB.some((r)=>r.test(cmd))) return deny('acesso a banco de dados');
+    const base = relabel(poBash(cmd, cwd, home, paths, t.testRoots));
+    if (base?.decision === 'deny') return base;
     const newman = isNewman(cmd);
     if (isTestRun(cmd)) {
         const safe = hasHosts(t.prodHosts) && (hitsProd(cmd, t.safeHosts) || newman && /(^|\s)(-e|--environment)(\s+|=)\S*(staging|homolog)/i.test(cmd));
         if (!safe) return ask('teste sem alvo explícito de staging/homolog (ou Production não configurado)');
     }
-    return relabel(poBash(cmd, cwd, home, paths, t.testRoots));
+    return base;
 }
 export function qaWrite(path, home, t, content = '') {
     const v = relabel(poWrite(path, home, [

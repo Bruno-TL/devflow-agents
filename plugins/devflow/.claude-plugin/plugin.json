@@ -1,6 +1,6 @@
 {
   "name": "devflow",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Desenvolvimento, produto e QA com revisão de código, análise Big O e guardrails por modo.",
   "author": {
     "name": "Bruno-TL"

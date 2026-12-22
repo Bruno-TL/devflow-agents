@@ -12,7 +12,7 @@ cd devflow-agents
 node --test
 ```
 
-Execute os comandos de instalação a partir da raiz do clone. Para atualizar uma origem local, faça `git pull --ff-only` e atualize o plugin pelo cliente. Revise os hooks novamente quando mudarem.
+Execute os comandos de instalação a partir da raiz do clone. Para atualizar uma origem local, faça `git pull --ff-only` e atualize o plugin pelo cliente. Revise os hooks novamente quando mudarem. No Codex, isso é obrigatório para a trava voltar a funcionar.
 
 ## Codex
 
@@ -170,11 +170,21 @@ Em Windows use caminhos como `C:/projetos/loja`. Configure todos os hosts de pro
 
 ## Guardrails
 
-Os hooks atuam sobre as ferramentas interceptadas **em todas as sessões onde o plugin estiver ativo**, inclusive fora da skill. Codex e Claude Code compartilham o comando em hooks/hooks.json por meio de CLAUDE_PLUGIN_ROOT. Os adaptadores usam [PreToolUse do Codex](https://developers.openai.com/codex/hooks/) e [plugins do OpenCode](https://opencode.ai/docs/plugins/).
+Os hooks atuam sobre as ferramentas interceptadas **em todas as sessões onde o plugin estiver ativo**, inclusive fora da skill. Claude Code usa `hooks/hooks.json` e o Codex usa `hooks/codex.json`, com o mesmo script. Os adaptadores usam [PreToolUse do Codex](https://developers.openai.com/codex/hooks/) e [plugins do OpenCode](https://opencode.ai/docs/plugins/).
 
 - Regras comuns reconhecem comandos destrutivos, SSH, arquivos sensíveis, credenciais e envios por conectores sem destino autorizado após o setup.
 - PO restringe escrita de código, alterações no GitHub e documentos assinados. QA adiciona bloqueios para clientes de banco conhecidos e hosts de produção cadastrados, com exceções de escrita para testes configurados.
-- Quando a política retorna uma solicitação de confirmação, o adaptador bloqueia e deixa a execução manual para o usuário. Aprovações de etapas e confirmação editorial de envios são instruções do fluxo.
+- Exclusões, arquivos de segredos e o que PO e QA precisam confirmar abrem uma pergunta para o usuário. A liberação vale uma vez, só para aquela chamada. SSH, chaves, credenciais no código e proibições de PO e QA continuam bloqueados, sem botão. Se um comando junta algo proibido e algo que se confirma, ele é bloqueado inteiro.
+
+| Cliente | Como o usuário libera | Sem ninguém para responder |
+| --- | --- | --- |
+| Claude Code | Janela de permissão, inclusive no modo automático | Bloqueado, também em `bypassPermissions` |
+| Codex | Formulário do servidor MCP `devflow`, que acompanha o plugin. O agente chama `liberar` e repete o comando | Bloqueado |
+| OpenCode V2 | Formulário na sessão | Bloqueado, também com `--auto` |
+| OpenCode V1 e Codex instalado por projeto | Não há botão | Bloqueado |
+
+- No Codex, a trava só funciona depois que você confia no hook em `/hooks`. **Cada atualização do plugin exige confiar de novo.** Até lá, o Codex pula a trava sem avisar o agente.
+- Aprovações de etapas e confirmação editorial de envios são instruções do fluxo.
 - O reconhecimento de comandos é heurístico. Scripts indiretos, ferramentas desconhecidas, aliases, links simbólicos e operações fora dos hooks podem escapar às regras. Use permissões nativas, isolamento e contas sem acesso a produção. Um erro de carregamento do hook pode deixar a operação passar.
 
 Sem painel, telemetria ou monitoramento de cotas.
