@@ -67,5 +67,5 @@ test('monorepo, worktree vizinha e link simbólico não misturam nem perdem cont
 test('regras contra perda de dados continuam escritas',()=>{
   all(skill('devflow-setup'),[/Preserve os outros projetos, o `docs` já gravado, os links que não envolvem o projeto e todos os outros blocos/,
     /Só remova projeto ou link a pedido/,/PO não cria nem altera documentos e não grava o campo `docs`/])
-  all(guide(),[/\| Pergunte quais módulos usar/,/Nenhuma regra some/])
+  all(guide(),[/\| Pergunte quais módulos usar/,/Nenhuma regra some/,/Não mova segredo nem dado pessoal/])
 })

@@ -95,7 +95,7 @@ Se o `CLAUDE.md` é link simbólico para o `AGENTS.md` (ou o contrário), deixe 
 
 Quando os arquivos já existem:
 
-1. Separe o conteúdo atual em blocos. Cada bloco fica no `AGENTS.md` ou vai para o documento do assunto. Nenhuma regra some.
+1. Separe o conteúdo atual em blocos. Cada bloco fica no `AGENTS.md` ou vai para o documento do assunto. Nenhuma regra some. Não mova segredo nem dado pessoal para arquivo versionado: avise o usuário.
 2. Mostre o antes e o depois, com a lista de para onde foi cada bloco.
 3. Confira se o `AGENTS.md` tem a regra de push e PR e a tabela de documentos do modelo. Acrescente o que faltar.
 4. Com a aprovação, grave os documentos e o `AGENTS.md`, e só então reduza o `CLAUDE.md`.
