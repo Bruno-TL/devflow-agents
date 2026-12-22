@@ -4,7 +4,7 @@ Um pacote compartilhado em `plugins/devflow` reúne oito skills em português e 
 
 ## Preparação
 
-Use Node.js 22.12 ou superior no PATH do cliente. Não há dependências npm. Clone o repositório privado com uma conta autorizada e mantenha o clone no mesmo ambiente em que o cliente roda. O Windows e o WSL têm caminhos e homes diferentes.
+Use Node.js 22.12 ou superior no PATH do cliente. Não há dependências npm. Clone o repositório e mantenha o clone no mesmo ambiente em que o cliente roda. O Windows e o WSL têm caminhos e homes diferentes.
 
 ```sh
 git clone https://github.com/Bruno-TL/devflow-agents.git
