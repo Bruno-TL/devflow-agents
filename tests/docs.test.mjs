@@ -45,3 +45,9 @@ test('nenhuma skill usa os guias antigos em ~/system-design',()=>{
   for (const name of ['devflow-po','devflow-qa']) all(skill(name),[/docs\.files/,/AGENTS\.md/])
   assert.match(skill('devflow-po'),/nome fora da lista/)
 })
+test('pedido explícito, worktree, projeto novo e pasta sem mapa têm regra própria',()=>{
+  const setup = skill('devflow-setup')
+  all(setup,[/O pedido explícito vence o `mode`/,/Projeto do alcance fora da config/,/dentro de um módulo de um projeto pronto/])
+  for (const text of [setup,skill('devflow')]) assert.match(text,/git worktree list/)
+  assert.match(skill('devflow'),/documentação em outra pasta.*`~\/docs\/superpowers\/`/)
+})

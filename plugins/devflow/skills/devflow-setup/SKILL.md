@@ -43,7 +43,7 @@ O setup não faz commit. Ao terminar, liste os arquivos criados ou alterados em 
 Decida pela pasta em que a sessão está, nesta ordem, e diga em uma linha qual alcance vale:
 
 1. **Na home** (pasta atual igual a `$HOME`): todos os projetos da máquina, um por vez.
-2. **Dentro de um projeto** (um projeto cadastrado contém a pasta, ou `git rev-parse --show-toplevel` responde): só ele. O caminho cadastrado é a raiz do repositório, não a subpasta. Cadastre se faltar.
+2. **Dentro de um projeto** (um projeto cadastrado contém a pasta, ou `git rev-parse --show-toplevel` responde): só ele. O caminho cadastrado é a raiz do repositório, não a subpasta. Em worktree, é a cópia principal: a primeira linha de `git worktree list`. Cadastre se faltar.
 3. **Em pasta com vários projetos** (há repositórios abaixo dela): só esses, um por vez.
 4. Nenhum dos casos: peça o caminho do projeto.
 
@@ -57,11 +57,11 @@ Siga [Setup de modelos](../devflow/models.md#setup-de-modelos) antes de escolher
 
 ## 1. Estado atual
 
-Leia `~/system-design/devflow.json` com Read.
-- **Modo PO:** se `mode` for `po`, se o argumento for `po` (`devflow-setup po`), ou se o usuário pedir setup de PO, siga a seção **"Modo PO"** (mais abaixo) e **pule os passos 3 a 6 do Dev**. Nos outros casos, siga o caminho Dev abaixo.
-- **Modo QA:** se `mode` for `qa`, se o argumento for `qa` (`devflow-setup qa`), ou se o usuário pedir setup de QA, siga a seção **"Modo QA"** (mais abaixo) e **pule os passos 3 a 6 do Dev**.
-- **Se existe:** mostre um resumo dos projetos no alcance (nome, caminho, stack), os links e quais estão prontos. Pronto é o projeto que tem `docs` na config: só o setup Dev grava esse campo, no fim dos passos 5 e 6. Se há projeto sem `docs`, o setup continua dos que faltam. Se todos estão prontos, pergunte o que mudar: adicionar projeto, remover, editar links, atualizar documentos ou revisar plugins. Projeto pronto só é refeito a pedido.
-- **Se não existe:** pergunte "Dev, PO ou QA?". PO segue a seção "Modo PO", QA a seção "Modo QA"; Dev faz o setup do zero, passos 2 a 7.
+Leia `~/system-design/devflow.json` com Read. O pedido explícito vence o `mode`: use o `mode` só quando o usuário não disser Dev, PO ou QA. Pediram Dev com `mode` em `po` ou `qa`: as travas barram a escrita nos projetos, então peça para trocar antes com `devflow-mode dev`.
+- **Modo PO:** se o argumento for `po` (`devflow-setup po`), se o usuário pedir setup de PO, ou, sem pedido explícito, se `mode` for `po`, siga a seção **"Modo PO"** (mais abaixo) e **pule os passos 3 a 6 do Dev**. Nos outros casos, siga o caminho Dev abaixo.
+- **Modo QA:** se o argumento for `qa` (`devflow-setup qa`), se o usuário pedir setup de QA, ou, sem pedido explícito, se `mode` for `qa`, siga a seção **"Modo QA"** (mais abaixo) e **pule os passos 3 a 6 do Dev**.
+- **Se existe:** mostre um resumo dos projetos no alcance (nome, caminho, stack), os links e quais estão prontos. Pronto é o projeto que tem `docs` na config: só o setup Dev grava esse campo, no fim dos passos 5 e 6. Projeto do alcance fora da config, ou nela sem `docs`, ainda falta: o setup continua dos que faltam, com os passos 3 e 4 só para eles e depois 5 e 6. Se todos os do alcance estão prontos, pergunte o que mudar: adicionar projeto, remover, editar links, atualizar documentos ou revisar plugins. Projeto pronto só é refeito a pedido; rodar o setup dentro de um módulo de um projeto pronto, ou na pasta de um fornecedor, conta como pedido para acrescentar aos documentos o que esses módulos mostram de novo.
+- **Se não existe:** pergunte "Dev, PO ou QA?", se o pedido não disser. PO segue a seção "Modo PO", QA a seção "Modo QA"; Dev faz o setup do zero, passos 2 a 7.
 
 ## 2. Plugins
 
@@ -100,17 +100,17 @@ Grave agora os projetos e os links (regras do passo 7). Projeto novo entra sem `
 
 ## 5. Documentos
 
-Um projeto por vez, siga [Documentos do projeto](project-docs.md): ache ou combine a pasta, leia as fontes, em Magento defina os módulos de exemplo, mostre os rascunhos e grave com aprovação. Trate ali também o `.gitignore` da pasta `superpowers/`.
+Um projeto por vez. Diga a branch atual; em clone raso ou HEAD destacado (comum em clone feito pelo setup do PO), pergunte se é ali que os documentos devem ser gravados. Siga [Documentos do projeto](project-docs.md): ache ou combine a pasta, leia as fontes, em Magento defina os módulos de exemplo, mostre os rascunhos junto com os do passo 6 e grave com aprovação. Trate ali também o `.gitignore` da pasta `superpowers/`.
 
 ## 6. AGENTS.md e CLAUDE.md
 
 Ainda no mesmo projeto, siga a seção [AGENTS.md e CLAUDE.md](project-docs.md#agentsmd-e-claudemd). **Só grave com aprovação e nunca descarte uma regra que já existe.**
 
-Depois grave o campo `docs` do projeto (passo 7) e passe para o próximo.
+Depois grave o campo `docs` do projeto (passo 7), mesmo que o usuário recuse mudar o `AGENTS.md` ou o `CLAUDE.md`, e passe para o próximo.
 
 ### Conectores
 
-Depois do último projeto, ofereça a seção **Conectores** (mais abaixo): o Dev usa os conectores no "Como testar" e no aviso de PR. O Dev pode pular.
+Depois do último projeto, se `connectors` ainda não existe, ofereça a seção **Conectores** (mais abaixo): o Dev usa os conectores no "Como testar" e no aviso de PR. O Dev pode pular.
 
 ## 7. Gravar a config
 
@@ -149,7 +149,7 @@ Regras do arquivo:
 - `version` é `1`.
 - `mode` é `dev`, `po` ou `qa`. Ausente = `dev`. Preserve o valor que já existe. Ele só muda com `devflow-mode` ou no fim do setup do PO (P7) ou do QA (Q9).
 - `configured` lista os modos cujo setup terminou nesta máquina. **No fim de qualquer caminho (Dev, PO ou QA), acrescente o modo sem duplicar** e preserve os que já estavam. Config antiga sem `configured` e sem `po`, com projetos, conta como `["dev"]`.
-- `docs` é o mapa dos documentos: `dir` é a pasta e `files` liga cada um dos seis nomes, sem `.md`, ao arquivo que existe. Caminhos relativos à raiz do projeto, com `/`, sem barra no fim e sem `..`.
+- `docs` é o mapa dos documentos: `dir` é a pasta e `files` liga o nome do documento, sem `.md`, ao arquivo. Só entram os que existem, dentre os seis. Caminhos relativos à raiz do projeto, com `/`, sem barra no fim e sem `..`.
 - **`docs` inválido bloqueia todas as operações do agente**, inclusive a correção. Confira cada caminho antes de gravar.
 - `docsInProject` e `systemDesignRepo` são de versões antigas: aceitos e ignorados. Não os crie.
 - `po` só existe depois do setup do PO (campos `jira` e `branches`, opcionais). Preserve o que já houver ao gravar pelo caminho Dev, e, ao gravar pelo caminho PO, siga o P7 (merge, sem perder projetos Dev nem `links`).

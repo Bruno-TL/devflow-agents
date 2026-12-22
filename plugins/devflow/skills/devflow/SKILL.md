@@ -32,7 +32,7 @@ Para configurar projetos, comunicação entre eles e os documentos de cada proje
 
 Leia ~/system-design/devflow.json se existir. Sem arquivo use dev. Se inválido, pare e informe.
 Para po ou qa carregue devflow-po ou devflow-qa com a tarefa e encerre este roteiro.
-Em dev, localize o projeto pelo caminho mais específico que contém o diretório atual.
+Em dev, localize o projeto pelo caminho mais específico que contém o diretório atual. Em worktree, compare com a cópia principal: a primeira linha de `git worktree list`.
 Leia o system-design do projeto pelo mapa `docs.files` do devflow.json e, por ele, só os documentos relevantes. Sem mapa ou com arquivo ausente, siga os links do AGENTS.md do projeto e depois procure em docs/ e doc/. Sem documentos, siga normal.
 Quando faltar uma skill externa, execute a etapa diretamente e indique a limitação.
 No brainstorm esclareça escopo e critérios de aceite. Obtenha aprovação da proposta e do plano.
@@ -77,7 +77,7 @@ Siga na ordem. Só pule um estágio se o usuário pedir ou se a skill do estági
   - Testes, factories, seeders e fixtures podem ter senha de exemplo. Token real com formato conhecido é barrado em qualquer lugar.
 
 - **Specs, planos e sdd** (substitui o `docs/superpowers/...` relativo que as skills sugerem; use caminho absoluto):
-  - Projeto cadastrado: `<projeto>/<docs.dir>/superpowers/{specs,plans,sdd}/`, onde `<projeto>` é o `path` do `devflow.json` e `docs.dir` vale `docs` se ausente.
+  - Projeto cadastrado: `<projeto>/<docs.dir>/superpowers/{specs,plans,sdd}/`, onde `<projeto>` é o `path` do `devflow.json` e `docs.dir` vale `docs` se ausente. Sem `docs` no `devflow.json` e com a documentação em outra pasta, use `~/docs/superpowers/` e sugira `devflow-setup`.
   - Projeto não cadastrado ou trabalho em vários projetos: `~/docs/superpowers/{specs,plans,sdd}/`.
   - Nomes: `YYYY-MM-DD-<projeto>-<feature>.md` em specs e plans, `YYYY-MM-DD-<projeto>-<feature>-implementation/` em sdd. O DevFlow recusa Write/Edit fora dessas pastas.
   - Nunca commite arquivos de `<docs.dir>/superpowers/`, mesmo que a skill do Superpowers mande.

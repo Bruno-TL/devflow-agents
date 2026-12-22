@@ -44,19 +44,19 @@ Ache a pasta nesta ordem:
 
 ## Módulos de exemplo no Magento
 
-Um projeto Magento mistura módulos próprios e de terceiros. Copiar o padrão do módulo errado contamina os documentos. Reconheça o projeto por `bin/magento` ou por dependência `magento/*` no `composer.json`.
+Um projeto Magento mistura módulos próprios e de terceiros. Copiar o padrão do módulo errado contamina os documentos. Reconheça o projeto por `bin/magento` ou por dependência `magento/*` no `composer.json`, na raiz do repositório ou em uma subpasta direta.
 
 | Onde o setup roda | Módulos de exemplo |
 |---|---|
 | Dentro de um módulo: o ancestral mais próximo com `registration.php`, em `app/code` | Use esse módulo, sem perguntar |
-| Na pasta de um fornecedor: `app/code/<Fornecedor>` | Use os módulos dela, sem perguntar. Com mais de 3, escolha até 3 que juntos cubram os tipos de artefato e diga quais usou |
-| Qualquer outro lugar: home, pasta com vários projetos, raiz do projeto, `app/code` | Pergunte quais módulos usar. Liste os fornecedores de `app/code` com a quantidade de módulos de cada um |
+| Na pasta de um fornecedor: `app/code/<Fornecedor>` | Use os módulos dela, sem perguntar. Com mais de 3, escolha até 3 que juntos cubram os tipos de artefato (controller, plugin, web API, esquema, cron e afins), olhando só os nomes de pastas e arquivos, e diga quais usou |
+| Qualquer outro lugar: home, pasta com vários projetos, raiz do projeto, `app/code` | Pergunte quais módulos usar, de 1 a 3. Liste os fornecedores de `app/code` com a quantidade de módulos de cada um |
 
 Os documentos ficam sempre na raiz do repositório, na pasta definida acima, um conjunto por projeto, mesmo quando o setup roda em um módulo. Se eles já existem, rodar em outro módulo só propõe acrescentar o que falta.
 
 ## AGENTS.md e CLAUDE.md
 
-O `AGENTS.md` é a fonte e tem até 60 linhas. O `CLAUDE.md` importa com `@AGENTS.md` e só acrescenta o que for exclusivo do Claude.
+O `AGENTS.md` é a fonte, com alvo de até 60 linhas. Passe disso só se a alternativa for perder uma regra, e diga por quê. O `CLAUDE.md` importa com `@AGENTS.md` e só acrescenta o que for exclusivo do Claude.
 
 Modelo de `AGENTS.md`:
 
@@ -89,7 +89,8 @@ Quando os arquivos já existem:
 
 1. Separe o conteúdo atual em blocos. Cada bloco fica no `AGENTS.md` ou vai para o documento do assunto. Nenhuma regra some.
 2. Mostre o antes e o depois, com a lista de para onde foi cada bloco.
-3. Com a aprovação, grave os documentos e o `AGENTS.md`, e só então reduza o `CLAUDE.md`.
+3. Confira se o `AGENTS.md` tem a regra de push e PR e a tabela de documentos do modelo. Acrescente o que faltar.
+4. Com a aprovação, grave os documentos e o `AGENTS.md`, e só então reduza o `CLAUDE.md`.
 
 ## Superpowers
 
