@@ -55,12 +55,12 @@ Siga na ordem. Anuncie cada estágio com `Estágio N/6: <nome>`. A partir do est
 2. Sem documento: leia a atividade no Jira ou no Monday (descrição e comentários: documento do PO com os critérios de aceite e o "Como testar" do Dev).
 3. Pergunte o projeto e o ambiente (staging ou homolog), usando `qa.envs`. Production não é opção no ciclo 1.
 4. Pergunte o nome do QA (uma pergunta). Ele vai no campo `QA:` do documento e no comentário de Production.
-5. `git -C ~/system-design pull --ff-only` (se falhar, avise e siga) e leia `~/system-design/<projeto>/docs/README.md`.
+5. **Documentação do projeto:** no `path` do projeto, se `git status --short` vier vazio e houver branch atual (`git branch --show-current`), rode `git -C <path> pull --ff-only`. Senão, ou se falhar, leia como está e avise: a pasta pode ser a cópia de trabalho do Dev. Leia o system-design pelo mapa `docs.files` do `devflow.json`. Sem mapa, siga os links do `AGENTS.md` do clone e depois procure em `docs/` e `doc/`: `system-design.md`, `architecture.md`, `design-system.md`, `database.md`, `api-integration.md` e `infrastructure.md`. Abra só os que importam para a atividade. Sem nenhum, avise e siga.
 6. Se faltar o "Como testar", avise e siga com o que tem.
 
 ### Estágio 2/6: Plano de teste
 
-1. Monte a lista de casos: (a) critérios de aceite do PO, (b) passos do Dev, (c) **regressão em volta**, a partir dos guias e do código (ex.: orçamento → pedido → integração). Leitura de código: guias primeiro, depois Grep/Read pontuais; nunca varra o repositório.
+1. Monte a lista de casos: (a) critérios de aceite do PO, (b) passos do Dev, (c) **regressão em volta**, a partir da documentação do projeto e do código (ex.: orçamento → pedido → integração). Leitura de código: documentação do projeto primeiro, depois Grep/Read pontuais; nunca varra o repositório.
 2. Se o projeto tem `qa.cypress` ou `qa.postman`, pergunte se usa nesta atividade. Sem a chave, o fluxo segue sem a ferramenta.
 3. Marque cada caso como `agente` (Cypress/newman, se em uso, ou Chrome) ou `QA` (manual ou query).
 4. Mostre a lista e peça a aprovação do QA.

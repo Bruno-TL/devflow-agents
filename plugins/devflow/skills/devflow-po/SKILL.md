@@ -28,7 +28,7 @@ Atividade: pedido atual do usuário
 
 ## 0. Antes de tudo
 
-1. Leia `~/system-design/devflow.json`. Se `mode` não for `po`, **pare** e sugira `devflow-mode po`. Sem `po.systemDesignRepo`, sugira também `devflow-setup`.
+1. Leia `~/system-design/devflow.json`. Se `mode` não for `po`, **pare** e sugira `devflow-mode po`. Sem `po` em `configured`, sugira também `devflow-setup po`.
 2. **Não invoque caveman nem ponytail.** Use linguagem completa e profissional, em pt-BR, com o PO e no documento.
 3. **Uma pergunta por vez** ao PO.
 4. Diga em uma linha: o modo PO não altera código, não sobe nada ao GitHub, e alterar Jira/Monday ou documento assinado pede autorização.
@@ -50,20 +50,19 @@ As skills de descoberta, documento e revisão vêm do plugin `pm-skills` (opcion
 
 ## Estágio 1/6: Contexto
 
-1. `git -C ~/system-design pull --ff-only`. Se falhar, avise e siga com o que tem.
-2. **Projeto:** liste os `projects` do `devflow.json` e as pastas de `~/system-design/` que têm `docs/README.md`. Pergunte qual.
-3. **Situação:** pergunte `iniciando`, `novo` ou `legado`.
-4. **Ambiente do código** (só se a situação não for `iniciando` e o projeto tiver código clonado em `projects[].path`): pergunte
+1. **Projeto:** liste os `projects` do `devflow.json` e pergunte qual. Aceite também um nome fora da lista (projeto novo ou sem código clonado): avise que ele segue sem código e sem documentação do projeto.
+2. **Situação:** pergunte `iniciando`, `novo` ou `legado`.
+3. **Ambiente do código** (só se a situação não for `iniciando` e o projeto tiver código clonado em `projects[].path`): pergunte
    "De qual ambiente pego o código para contexto? Production | Staging | Homolog | Não usar código".
    Mostre só os ambientes que existem em `po.branches[projeto]`. Com a escolha, atualize só essa branch (`<path>` é o `path` do projeto):
    - `git -C <path> fetch --depth 1 origin <branch>`
    - `git -C <path> switch --detach origin/<branch>` (clone raso: `merge --ff-only` falha com "unrelated histories")
 
    Se algum passo falhar, avise o PO e siga com o que tem. Nunca use `reset --hard` nem apague nada.
-5. Registre `Base do código: <Ambiente> (<branch>, commit <git -C <path> rev-parse --short HEAD>)`. Sem código: `Base do código: não usado`.
-6. Leia `~/system-design/<projeto>/docs/README.md` (os guias).
+4. Registre `Base do código: <Ambiente> (<branch>, commit <git -C <path> rev-parse --short HEAD>)`. Sem código: `Base do código: não usado`.
+5. **Documentação do projeto**, sempre depois de atualizar a branch: no clone, leia o system-design pelo mapa `docs.files` do `devflow.json`. Sem mapa, siga os links do `AGENTS.md` do clone e depois procure em `docs/` e `doc/`: `system-design.md`, `architecture.md`, `design-system.md`, `database.md`, `api-integration.md` e `infrastructure.md`. Abra só os que importam para a atividade. Sem nenhum, avise e siga.
 
-**Leitura de código:** guias primeiro. Depois Grep/Read pontuais, ou o subagente `Explore` com uma pergunta objetiva. **Nunca varra o repositório.**
+**Leitura de código:** documentação do projeto primeiro. Depois Grep/Read pontuais, ou o subagente `Explore` com uma pergunta objetiva. **Nunca varra o repositório.**
 
 ## Estágio 2/6: Descoberta
 
@@ -78,8 +77,8 @@ Levante com o PO, uma pergunta por vez: o problema, quem pede, quem aprova, o ob
 2. Preencha as 14 seções. Invoque `user-stories` e `test-scenarios` para a seção 10, `job-stories` quando fizer sentido, e use `create-prd` como referência de estrutura.
 3. Novo e legado: busque as regras de negócio no código **antes** de escrever "Como funciona hoje" e "Regras de negócio".
 4. Cada situação muda o documento:
-   - **iniciando:** sem código e talvez sem guia. A seção 5 vira "Situação atual do negócio". Decisões técnicas iniciais podem ir em "Notas para o Dev".
-   - **novo:** guias e código recentes. "Como funciona hoje" curto.
+   - **iniciando:** sem código e talvez sem documentação do projeto. A seção 5 vira "Situação atual do negócio". Decisões técnicas iniciais podem ir em "Notas para o Dev".
+   - **novo:** documentação e código recentes. "Como funciona hoje" curto.
    - **legado:** "Como funciona hoje" obrigatório e detalhado, com base no código. "Impacto" lista telas, APIs e integrações tocadas.
 5. Linguagem de negócio nas seções 1 a 13. Arquivos, tabelas e endpoints vão só na seção 14.
 

@@ -36,3 +36,12 @@ test('o fluxo lê os documentos do projeto e confere antes de integrar',()=>{
   for (const name of ['devflow','devflow-status']) assert.doesNotMatch(skill(name),/docsInProject/)
   assert.match(skill('devflow-status'),/docs\.dir/)
 })
+test('nenhuma skill usa os guias antigos em ~/system-design',()=>{
+  for (const name of fs.readdirSync(base)) {
+    const text = skill(name)
+    assert.doesNotMatch(text,/system-design\/<projeto>|system-design\/\.git|git -C ~\/system-design|pastas de `~\/system-design|git clone <link> ~\/system-design/,name)
+    if (name !== 'devflow-setup') assert.doesNotMatch(text,/systemDesignRepo/,name)
+  }
+  for (const name of ['devflow-po','devflow-qa']) all(skill(name),[/docs\.files/,/AGENTS\.md/])
+  assert.match(skill('devflow-po'),/nome fora da lista/)
+})

@@ -56,11 +56,11 @@ Termine listando as opções: `devflow-mode po`, `devflow-mode dev`, `devflow-mo
    **Saindo do QA** (modo atual `qa` e novo modo diferente): do mesmo jeito, avise que as travas do QA saem (banco, Production, código e GitHub deixam de ser barrados pelo modo) e peça confirmação antes de gravar.
 3. Grave o `mode` no `devflow.json` **preservando todos os outros campos** (`projects`, `links`, `configured`, `po`, `qa` e qualquer outro). Leia o arquivo, troque só `mode` e escreva de volta com Edit (ou Write com o conteúdo completo).
 4. Se o arquivo não existir:
-   - Para `po` ou `qa` com `~/system-design/.git` ausente: **não crie** o `devflow.json`. Mande o usuário para `devflow-setup po` ou `devflow-setup qa` (caminho do modo), que clona o system-design primeiro e grava o `devflow.json` com o `mode` no fim. Pare aqui.
-   - Nos demais casos, crie `~/system-design/devflow.json` com:
+   - Para `po` ou `qa`: **não crie** o `devflow.json`. Mande o usuário para `devflow-setup po` ou `devflow-setup qa` (caminho do modo), que clona os projetos primeiro e grava o `devflow.json` com o `mode` no fim. Pare aqui.
+   - Para `dev`, crie `~/system-design/devflow.json` com:
 
    ```json
-   { "version": 1, "mode": "<modo>", "projects": [], "links": [] }
+   { "version": 1, "mode": "dev", "projects": [], "links": [] }
    ```
 
    Crie a pasta `~/system-design/` se faltar.
@@ -68,6 +68,6 @@ Termine listando as opções: `devflow-mode po`, `devflow-mode dev`, `devflow-mo
 
 ## Próximo passo
 
-- **PO** sem `po.systemDesignRepo`: sugira `devflow-setup po` para configurar o modo PO. Com setup feito, sugira `devflow-po <atividade>`.
+- **PO** fora de `configured`: sugira `devflow-setup po` para configurar o modo PO. Com setup feito, sugira `devflow-po <atividade>`.
 - **Dev:** sugira `devflow <tarefa>`. Sem projetos, lembre do `devflow-setup` (opcional).
 - **QA** sem `qa.envs`: sugira `devflow-setup qa`. Com setup feito, sugira `devflow-qa <CHAVE-JIRA>`.
