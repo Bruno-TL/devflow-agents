@@ -49,5 +49,7 @@ test('pedido explícito, worktree, projeto novo e pasta sem mapa têm regra pró
   const setup = skill('devflow-setup')
   all(setup,[/O pedido explícito vence o `mode`/,/Projeto do alcance fora da config/,/dentro de um módulo de um projeto pronto/])
   for (const text of [setup,skill('devflow')]) assert.match(text,/git worktree list/)
+  assert.match(guide().match(/^## Pasta$[\s\S]+?^## /m)[0],/git rev-parse --show-toplevel/)
+  assert.match(skill('devflow'),/raiz da sessão/)
   assert.match(skill('devflow'),/documentação em outra pasta.*`~\/docs\/superpowers\/`/)
 })

@@ -33,7 +33,7 @@ Para configurar projetos, comunicação entre eles e os documentos de cada proje
 Leia ~/system-design/devflow.json se existir. Sem arquivo use dev. Se inválido, pare e informe.
 Para po ou qa carregue devflow-po ou devflow-qa com a tarefa e encerre este roteiro.
 Em dev, localize o projeto pelo caminho mais específico que contém o diretório atual. Em worktree, compare com a cópia principal: a primeira linha de `git worktree list`.
-Leia o system-design do projeto pelo mapa `docs.files` do devflow.json e, por ele, só os documentos relevantes. Sem mapa ou com arquivo ausente, siga os links do AGENTS.md do projeto e depois procure em docs/ e doc/. Sem documentos, siga normal.
+Leia o system-design do projeto pelo mapa `docs.files` do devflow.json, a partir da raiz da sessão (`git rev-parse --show-toplevel`), e, por ele, só os documentos relevantes. Sem mapa ou com arquivo ausente, siga os links do AGENTS.md do projeto e depois procure em docs/ e doc/. Sem documentos, siga normal.
 Quando faltar uma skill externa, execute a etapa diretamente e indique a limitação.
 No brainstorm esclareça escopo e critérios de aceite. Obtenha aprovação da proposta e do plano.
 Implemente em ciclos de teste falhando, correção mínima e refatoração. Revise o diff,

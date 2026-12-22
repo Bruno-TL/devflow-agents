@@ -22,6 +22,8 @@ Nomes de arquivo sempre em inglês, exatamente estes. Conteúdo em pt-BR.
 
 ## Pasta
 
+Leia e grave os documentos sempre a partir da raiz da sessão (`git rev-parse --show-toplevel`), não de `projects[].path`. Em worktree, `path` é a cópia principal, em outra branch. Na home ou em pasta com vários projetos, a raiz é a do repositório da vez.
+
 Ache a pasta nesta ordem:
 
 1. `docs.dir` do projeto no `devflow.json`;
@@ -104,7 +106,7 @@ Specs, planos e sdd ficam em `<docs.dir>/superpowers/{specs,plans,sdd}/`, fora d
 
 No estágio 9 do `devflow` e antes de push ou PR.
 
-1. Leia, altere e commite a partir de `git rev-parse --show-toplevel` da sessão, não de `projects[].path`. Em worktree, `path` é a cópia principal, em outra branch.
+1. Leia, altere e commite a partir da raiz da sessão (seção Pasta).
 2. Liste as mudanças: `git diff --name-only <base>...HEAD` mais o que não foi commitado.
 3. Ligue cada mudança ao documento:
 
