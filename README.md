@@ -178,3 +178,7 @@ Os hooks atuam sobre as ferramentas interceptadas **em todas as sessões onde o 
 - O reconhecimento de comandos é heurístico. Scripts indiretos, ferramentas desconhecidas, aliases, links simbólicos e operações fora dos hooks podem escapar às regras. Use permissões nativas, isolamento e contas sem acesso a produção. Um erro de carregamento do hook pode deixar a operação passar.
 
 Sem painel, telemetria ou monitoramento de cotas.
+
+## Licença
+
+[MIT](LICENSE).
