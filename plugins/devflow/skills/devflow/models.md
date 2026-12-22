@@ -36,6 +36,6 @@ O exemplo mostra os padrões. No OpenCode substitua cada inherit pelo ID provide
 - advanced para brainstorm, plan, plan-review, big-o e security.
 - auto para build e review.
 - standard para tdd, finish, po e qa.
-- fast para docs.
+- fast para docs e status.
 
 Envie somente as alterações do objeto acima como JSON pela entrada padrão de `node "<base>/scripts/models.mjs" preview`. O comando valida e devolve o bloco models mesclado sem gravar. Mostre a proposta e peça confirmação. Releia ~/system-design/devflow.json. Se o arquivo mudou, refaça a prévia e peça nova confirmação. Atualize só a chave models com o resultado, preservando outros campos. Prefira gravação atômica e confira por comparação estrutural que só os valores autorizados mudaram. Se o arquivo não existir, use version 1, projects [] e links []. Respeite guardrails de configuração. Verifique a gravação executando uma simulação de plan-review e outra de build simple. Não altere configurações globais de modelo ou hooks.

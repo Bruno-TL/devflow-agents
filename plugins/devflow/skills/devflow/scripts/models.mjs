@@ -13,7 +13,7 @@ const defaults = {
 const tasks = {
   brainstorm:'advanced',plan:'advanced','plan-review':'advanced',
   build:'auto',tdd:'standard',review:'auto','big-o':'advanced',
-  security:'advanced',docs:'fast',qa:'standard',po:'standard',finish:'standard'
+  security:'advanced',docs:'fast',status:'fast',qa:'standard',po:'standard',finish:'standard'
 }
 function check(ok,field) {
   if (!ok) throw Error('DevFlow: valor inválido em '+field)

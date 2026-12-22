@@ -85,3 +85,17 @@ test('Codex usa Terra por padrão nas tarefas rápidas e respeita o setup',()=>{
   assert.equal(route(config,'codex','docs').model,'gpt-6.1-terra')
   assert.equal(route(cfg,'codex','build','simple').model,'fast-v1')
 })
+
+test('status usa o nível rápido e só libera a leitura dos docs fora do projeto',()=>{
+  assert.equal(route(config,'claude','status').model,'haiku')
+  assert.equal(route(config,'codex','status').model,'gpt-6.1-terra')
+  const agent=openCodeAgents(config,true)['devflow-status']
+  const rule=action=>agent.permissions.filter(p=>p.action===action).at(-1)
+  assert.equal(rule('read').effect,'allow')
+  assert.equal(rule('edit').effect,'deny')
+  assert.equal(rule('shell').effect,'deny')
+  assert.deepEqual(rule('external_directory'),{action:'external_directory',resource:'~/docs/superpowers/*',effect:'allow'})
+  assert.ok(agent.permissions.findIndex(p=>p.action==='*') < agent.permissions.findIndex(p=>p.action==='external_directory'))
+  assert.deepEqual(openCodeAgents(config)['devflow-status'].permission.external_directory,{'~/docs/superpowers/*':'allow'})
+  assert.equal(openCodeAgents(config,true)['devflow-review'].permissions.some(p=>p.action==='external_directory'),false)
+})

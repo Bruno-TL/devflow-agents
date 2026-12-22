@@ -68,14 +68,16 @@ test('OpenCode V2 gera orquestrador e especialistas sem modelos fixos',async t=>
   })
   assert.equal(result.status,0,result.stderr)
   const dir=dest+'/.opencode/agents/'
-  assert.equal(fs.readdirSync(dir).length,13)
+  assert.equal(fs.readdirSync(dir).length,14)
   for(const file of fs.readdirSync(dir)){
     const text=fs.readFileSync(dir+file,'utf8')
     assert.doesNotMatch(text,/^model:/m)
     if(file==='devflow.md') continue
     assert.match(text,/mode: subagent/)
     assert.match(text,/action: "subagent"\s+resource: "\*"\s+effect: deny/)
-    if(/review|security|big-o/.test(file)){
+    if(file==='devflow-status.md')
+      assert.ok(text.includes('action: "external_directory"\n    resource: "~/docs/superpowers/*"\n    effect: allow'))
+    if(/review|security|big-o|status/.test(file)){
       for(const action of ['edit','shell'])
         assert.ok(text.includes('action: "'+action+'"\n    resource: "*"\n    effect: deny'))
     }
@@ -100,7 +102,7 @@ test('instalação global V2 respeita XDG, perfis, arquivos do usuário e idempo
     assert.equal(result.status,0,result.stderr)
   }
   assert.equal(fs.readFileSync(path.join(config,'opencode.json'),'utf8'),'{}')
-  assert.equal(fs.readdirSync(path.join(config,'agents')).length,13)
+  assert.equal(fs.readdirSync(path.join(config,'agents')).length,14)
   assert.equal(fs.readdirSync(path.join(config,'skills')).length,7)
   const plugin=await import(pathToFileURL(path.join(config,'plugins/devflow.js')))
   assert.equal(plugin.default.id,'devflow')

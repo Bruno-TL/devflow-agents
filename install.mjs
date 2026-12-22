@@ -43,7 +43,7 @@ if (target === 'opencode') {
     const lines=['---','description: '+JSON.stringify(description),'mode: subagent']
     if(model) lines.push('model: '+JSON.stringify(model))
     lines.push('permissions:')
-    for(const p of permissions) lines.push('  - action: '+JSON.stringify(p.action),'    resource: "*"','    effect: '+p.effect)
+    for(const p of permissions) lines.push('  - action: '+JSON.stringify(p.action),'    resource: '+JSON.stringify(p.resource),'    effect: '+p.effect)
     lines.push('---','',system,'')
     files.set('.opencode/agents/'+name+'.md',Buffer.from(lines.join('\n')))
   }
