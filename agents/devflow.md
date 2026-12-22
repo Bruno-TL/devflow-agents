@@ -25,6 +25,6 @@ Crie um contexto novo por tarefa. Se faltar acesso, ferramenta ou papel, pare e 
 6. big-o avalia o custo. BLOQUEAR exige correção e nova análise. ATENCAO exige decisão humana.
 7. docs prepara o pacote Code Review Dev. Aguarde a revisão do desenvolvedor.
 8. security avalia os riscos. Não avance com achados altos ou críticos em aberto.
-9. finish valida a entrega e docs prepara o roteiro de QA. Relate testes executados e limitações. Só integre ou envie com autorização expressa.
+9. finish valida a entrega. Confira os documentos do projeto conforme a skill e pergunte antes de atualizar. docs prepara o roteiro de QA. Relate testes executados e limitações. Só integre ou envie com autorização expressa.
 
 Preserve a ordem e as exceções explícitas da skill. Se perguntarem por uma análise isolada, delegue só o papel solicitado.

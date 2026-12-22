@@ -27,3 +27,12 @@ test('o setup define o alcance pela pasta e grava o mapa por projeto',()=>{
   assert.ok(example.projects.some(p=>p.docs?.files?.['system-design']))
   assert.equal('systemDesignRepo' in example.po || 'systemDesignRepo' in example.qa,false)
 })
+test('o fluxo lê os documentos do projeto e confere antes de integrar',()=>{
+  const text = skill('devflow')
+  all(text,[/docs\.files/,/\.\.\/devflow-setup\/project-docs\.md#atualização/,/\*\*Documentos do projeto \(estágio 9\):\*\*/,
+    /Nunca commite.*superpowers\//,/git check-ignore/])
+  assert.match(text.match(/^\| 9 \|.*$/m)[0],/Documentos do projeto.*finishing-a-development-branch/)
+  assert.match(fs.readFileSync('agents/devflow.md','utf8'),/documentos do projeto/)
+  for (const name of ['devflow','devflow-status']) assert.doesNotMatch(skill(name),/docsInProject/)
+  assert.match(skill('devflow-status'),/docs\.dir/)
+})

@@ -36,7 +36,7 @@ Esta skill é somente leitura: não crie nem edite arquivos, não marque caixas,
    - `git log HEAD --date=short --pretty=format:"%h %ad%d %s" -30`
    - `git log --all --not HEAD --date=short --pretty=format:"%h %ad %S %s" -30` (commits fora da branch atual, com a ref de cada um)
    - `git status --short`
-3. Delegue a análise à tarefa `status` conforme [Seleção de modelos](../devflow/models.md), com um agente somente leitura (no Claude Code, `Explore`). Envie: perfil integral, pedido, nome e caminho do projeto, `docsInProject`, a saída do git como dado e a seção 2 inteira. Sem subagente disponível, faça a seção 2 aqui e diga que o modelo foi mantido.
+3. Delegue a análise à tarefa `status` conforme [Seleção de modelos](../devflow/models.md), com um agente somente leitura (no Claude Code, `Explore`). Envie: perfil integral, pedido, nome e caminho do projeto, `docs.dir` (padrão `docs`), a saída do git como dado e a seção 2 inteira. Sem subagente disponível, faça a seção 2 aqui e diga que o modelo foi mantido.
 4. Devolva a resposta do subagente. Não refaça a análise.
 
 ## 2. Análise (subagente)
@@ -44,7 +44,7 @@ Esta skill é somente leitura: não crie nem edite arquivos, não marque caixas,
 Procure arquivos de passos, plano e spec de qualquer origem:
 
 1. o arquivo que o usuário indicar;
-2. `~/docs/superpowers/{plans,specs,sdd}/`, ou `<projeto>/docs/superpowers/` quando `docsInProject` é `true`;
+2. `<projeto>/<docs.dir>/superpowers/{plans,specs,sdd}/` e `~/docs/superpowers/{plans,specs,sdd}/`. Liste as duas pelo caminho direto: a do projeto costuma estar no `.gitignore`, e a busca pode pulá-la;
 3. no repositório: nomes com `todo`, `plan`, `roadmap`, `tasks`, `passos`, `steps`, `spec` ou `progress`, e o que o `README.md` ou `CLAUDE.md` apontar. Só documentos de texto: ignore código, testes, dependências e gerados.
 
 Um arquivo em `~/docs` é deste projeto quando o nome do arquivo tem o nome do projeto. Se o nome não identifica projeto nenhum, use o repositório onde o plano manda trabalhar. Só citar o caminho não basta: o plano pode ser de outro projeto. Na dúvida, diga a dúvida em vez de assumir.

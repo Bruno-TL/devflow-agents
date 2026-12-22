@@ -26,14 +26,14 @@ Use as ferramentas equivalentes do cliente ativo. Nomes devflow-* referem-se a s
 
 Tarefa: pedido atual do usuário
 
-Para configurar projetos, comunicação entre eles e guias nesta máquina, use `devflow-setup`. O fluxo funciona sem ele.
+Para configurar projetos, comunicação entre eles e os documentos de cada projeto, use `devflow-setup`. O fluxo funciona sem ele.
 
 ## Roteamento
 
 Leia ~/system-design/devflow.json se existir. Sem arquivo use dev. Se inválido, pare e informe.
 Para po ou qa carregue devflow-po ou devflow-qa com a tarefa e encerre este roteiro.
 Em dev, localize o projeto pelo caminho mais específico que contém o diretório atual.
-Leia o guia ~/system-design/<projeto>/docs/README.md se existir e confira os links relevantes.
+Leia o system-design do projeto pelo mapa `docs.files` do devflow.json e, por ele, só os documentos relevantes. Sem mapa ou com arquivo ausente, siga os links do AGENTS.md do projeto e depois procure em docs/ e doc/. Sem documentos, siga normal.
 Quando faltar uma skill externa, execute a etapa diretamente e indique a limitação.
 No brainstorm esclareça escopo e critérios de aceite. Obtenha aprovação da proposta e do plano.
 Implemente em ciclos de teste falhando, correção mínima e refatoração. Revise o diff,
@@ -63,20 +63,25 @@ Siga na ordem. Só pule um estágio se o usuário pedir ou se a skill do estági
 | 6 | Big O | `devflow-big-o` em modo **Pipeline** sobre o diff da branch (regra **Big O** abaixo) | nenhum `BLOQUEAR` aberto; `ATENCAO` tratado ou aceito pelo Dev |
 | 7 | Code Review Dev | sem skill: monte o pacote de revisão (regra **Code Review Dev** abaixo) | Dev aprovou ou os ajustes pedidos foram feitos |
 | 8 | Security | `security-review` para o diff da branch; `security-audit` (Cloudflare) quando o usuário pedir auditoria completa/pen test ou a mudança tocar auth, input externo, permissões, segredos ou dados de outros usuários | sem findings altos/críticos abertos |
-| 9 | Finalizar | `superpowers:verification-before-completion`, depois **Como testar para o QA** (regra abaixo), depois `superpowers:finishing-a-development-branch` | verificado com evidência; "Como testar" tratado; integração decidida pelo usuário |
+| 9 | Finalizar | `superpowers:verification-before-completion`, depois **Documentos do projeto** e **Como testar para o QA** (regras abaixo), depois `superpowers:finishing-a-development-branch` | verificado com evidência; documentos do projeto conferidos; "Como testar" tratado; integração decidida pelo usuário |
 
 ## Regras
 
-- **Projetos e guias:**
-  - Se esta skill trouxer no fim o bloco `devflow: projetos ativos`, leia o `README.md` dos guias listados antes do brainstorm. Passe os caminhos dos guias relevantes nos briefs dos subagentes de plano e build. Use o nome do projeto como `<projeto>` nos nomes de spec, plano e sdd.
-  - Se o bloco pedir para perguntar em quais projetos o usuário vai mexer, pergunte antes do estágio 1.
+- **Projetos e documentos:**
+  - Leia os documentos do projeto antes do brainstorm. Passe os caminhos dos documentos relevantes nos briefs dos subagentes de plano e build. Use o nome do projeto como `<projeto>` nos nomes de spec, plano e sdd.
+  - Se a pasta atual contém vários projetos cadastrados, pergunte em quais o usuário vai mexer antes do estágio 1.
   - Se o projeto não estiver registrado, siga normal. Sugira `devflow-setup` uma vez, só se fizer sentido.
 - **Segredos:**
   - Ler `.env`, `app/etc/env.php`, `auth.json`, `credentials.json` e afins pede confirmação. Antes, diga em uma linha por que precisa ler.
   - Senha ou token literal no código é barrado: use variável de ambiente (`.env` + `env()`).
   - Testes, factories, seeders e fixtures podem ter senha de exemplo. Token real com formato conhecido é barrado em qualquer lugar.
 
-- **Docs sempre em `~/docs/`** (caminho absoluto, nunca relativo ao projeto): spec em `~/docs/superpowers/specs/YYYY-MM-DD-<projeto>-<feature>.md`, plano em `~/docs/superpowers/plans/YYYY-MM-DD-<projeto>-<feature>.md`, SDD em `~/docs/superpowers/sdd/YYYY-MM-DD-<projeto>-<feature>-implementation/`. Isso substitui o `docs/superpowers/...` relativo que as skills sugerem. O DevFlow recusa Write/Edit de spec/plano fora de `~/docs/superpowers/`. Exceção: projeto com `"docsInProject": true` no `devflow.json` usa `<projeto>/docs/superpowers/{specs,plans,sdd}/` no próprio repositório.
+- **Specs, planos e sdd** (substitui o `docs/superpowers/...` relativo que as skills sugerem; use caminho absoluto):
+  - Projeto cadastrado: `<projeto>/<docs.dir>/superpowers/{specs,plans,sdd}/`, onde `<projeto>` é o `path` do `devflow.json` e `docs.dir` vale `docs` se ausente.
+  - Projeto não cadastrado ou trabalho em vários projetos: `~/docs/superpowers/{specs,plans,sdd}/`.
+  - Nomes: `YYYY-MM-DD-<projeto>-<feature>.md` em specs e plans, `YYYY-MM-DD-<projeto>-<feature>-implementation/` em sdd. O DevFlow recusa Write/Edit fora dessas pastas.
+  - Nunca commite arquivos de `<docs.dir>/superpowers/`, mesmo que a skill do Superpowers mande.
+  - Antes do primeiro arquivo, rode `git check-ignore` nele. Se a pasta não estiver ignorada, proponha a linha no `.gitignore`. Se o usuário recusar, siga sem `git add`.
 - **Sem SSH para staging/homolog/produção.** Nunca use `ssh`, `scp`, `sftp`, `rsync` remoto, `ssh-add` nem leia chaves (`~/.ssh`, `id_*`, `.pem`, `.ppk`). Se precisar de algo de um servidor, peça ao usuário para rodar com `! <comando>` e colar a saída.
 - **Deletes só com confirmação.** `rm`, `git clean/rm/branch -D/reset --hard`, `docker rm/volume rm/prune`, `DROP/TRUNCATE/DELETE FROM`, `artisan migrate:fresh/db:wipe`, `redis-cli del/flush*` e tools MCP de delete pedem aprovação da pessoa (mesmo em auto mode). Antes, diga em uma linha o que vai apagar e por quê.
 
@@ -96,7 +101,8 @@ Siga na ordem. Só pule um estágio se o usuário pedir ou se a skill do estági
      - Sem front-end nem rota: escreva "sem teste manual aplicável" e o porquê.
   5. Mostre no chat um resumo curto e o caminho do arquivo. Espere o Dev.
   6. Se ele aprovar, siga para Security. Se pedir ajustes, corrija, rode os testes, atualize o documento e mostre de novo. Ajuste grande volta ao estágio 5.
-- **Como testar (estágio 9):** depois da verificação e antes de `finishing-a-development-branch`, pergunte ao Dev se a mudança vai para o QA. Se não, siga. Se sim:
+- **Documentos do projeto (estágio 9):** depois da verificação, siga [Atualização](../devflow-setup/project-docs.md#atualização): compare o diff da branch com os documentos, pergunte uma vez se atualiza o que ficou desatualizado, altere só o trecho afetado e commite antes de integrar. Vale também para push ou PR pedido fora do estágio 9. Projeto sem documentos: sugira `devflow-setup` em uma linha e siga.
+- **Como testar (estágio 9):** depois dos documentos do projeto e antes de `finishing-a-development-branch`, pergunte ao Dev se a mudança vai para o QA. Se não, siga. Se sim:
   1. Peça a chave da atividade (Jira ou Monday) e escreva `~/docs/dev/<projeto>/YYYY-MM-DD-<CHAVE>-como-testar.md` (crie a pasta) a partir de `como-testar.md` (na pasta base desta skill), com Write.
   2. Na massa de dados, as queries SQL são **texto para o QA rodar**. Você não as executa.
   3. Invoque `devflow-envio` (carregue a skill pelo cliente) com "Como testar da atividade <CHAVE>", o **conteúdo em texto** e o `.md`. No Jira/Monday ele vai como comentário/update na atividade (é o que o agente do QA lê pelo conector), com o `.md` anexo; Slack/Gmail avisam o QA com o link. Sem nenhum conector ativo, mostre o caminho e peça ao Dev para anexar.
