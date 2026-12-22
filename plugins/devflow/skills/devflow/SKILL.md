@@ -33,7 +33,7 @@ Para configurar projetos, comunicação entre eles e os documentos de cada proje
 Leia ~/system-design/devflow.json se existir. Sem arquivo use dev. Se inválido, pare e informe.
 Para po ou qa carregue devflow-po ou devflow-qa com a tarefa e encerre este roteiro.
 Em dev, localize o projeto pelo caminho mais específico que contém o diretório atual. Em worktree, compare com a cópia principal: a primeira linha de `git worktree list`.
-Leia o system-design do projeto pelo mapa `docs.files` do devflow.json, a partir da raiz da sessão (`git rev-parse --show-toplevel`), e, por ele, só os documentos relevantes. Sem mapa ou com arquivo ausente, siga os links do AGENTS.md do projeto e depois procure em docs/ e doc/. Sem documentos, siga normal.
+Leia o system-design do projeto pelo mapa `docs.files` do devflow.json, a partir da raiz da sessão (`git rev-parse --show-toplevel`; se o `path` cadastrado é subpasta do repositório, a mesma subpasta), e, por ele, só os documentos relevantes. Sem mapa ou com arquivo ausente, siga os links do AGENTS.md do projeto e depois procure em docs/ e doc/. Sem documentos, siga normal.
 Quando faltar uma skill externa, execute a etapa diretamente e indique a limitação.
 No brainstorm esclareça escopo e critérios de aceite. Obtenha aprovação da proposta e do plano.
 Implemente em ciclos de teste falhando, correção mínima e refatoração. Revise o diff,
@@ -81,7 +81,7 @@ Siga na ordem. Só pule um estágio se o usuário pedir ou se a skill do estági
   - Projeto não cadastrado ou trabalho em vários projetos: `~/docs/superpowers/{specs,plans,sdd}/`.
   - Nomes: `YYYY-MM-DD-<projeto>-<feature>.md` em specs e plans, `YYYY-MM-DD-<projeto>-<feature>-implementation/` em sdd. O DevFlow recusa Write/Edit fora dessas pastas.
   - Nunca commite arquivos de `<docs.dir>/superpowers/`, mesmo que a skill do Superpowers mande.
-  - Antes do primeiro arquivo, rode `git check-ignore` nele. Se a pasta não estiver ignorada, proponha a linha no `.gitignore`. Se o usuário recusar, siga sem `git add`.
+  - Antes do primeiro arquivo, rode `git -C <path do projeto> check-ignore <arquivo>`. Se a pasta não estiver ignorada, proponha a linha no `.gitignore`. Se o usuário recusar, siga sem `git add`.
 - **Sem SSH para staging/homolog/produção.** Nunca use `ssh`, `scp`, `sftp`, `rsync` remoto, `ssh-add` nem leia chaves (`~/.ssh`, `id_*`, `.pem`, `.ppk`). Se precisar de algo de um servidor, peça ao usuário para rodar com `! <comando>` e colar a saída.
 - **Deletes só com confirmação.** `rm`, `git clean/rm/branch -D/reset --hard`, `docker rm/volume rm/prune`, `DROP/TRUNCATE/DELETE FROM`, `artisan migrate:fresh/db:wipe`, `redis-cli del/flush*` e tools MCP de delete pedem aprovação da pessoa (mesmo em auto mode). Antes, diga em uma linha o que vai apagar e por quê.
 

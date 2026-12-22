@@ -43,11 +43,13 @@ O setup não faz commit. Ao terminar, liste os arquivos criados ou alterados em 
 Decida pela pasta em que a sessão está, nesta ordem, e diga em uma linha qual alcance vale:
 
 1. **Na home** (pasta atual igual a `$HOME`): todos os projetos da máquina, um por vez.
-2. **Dentro de um projeto** (um projeto cadastrado contém a pasta, ou `git rev-parse --show-toplevel` responde): só ele. O caminho cadastrado é a raiz do repositório, não a subpasta. Em worktree, é a cópia principal: a primeira linha de `git worktree list`. Cadastre se faltar.
+2. **Dentro de um projeto** (um projeto cadastrado contém a pasta, ou `git rev-parse --show-toplevel` responde): só ele. Projeto já cadastrado mantém o `path`. Em cadastro novo, ele é a raiz do repositório, não a subpasta. Em worktree, é a cópia principal: a primeira linha de `git worktree list`. Cadastre se faltar.
 3. **Em pasta com vários projetos** (há repositórios abaixo dela): só esses, um por vez.
 4. Nenhum dos casos: peça o caminho do projeto.
 
-Dentro de um projeto, trate só os links que o envolvem e não pergunte de novo sobre modelos, plugins e conectores já configurados. Se `connectors` já existe e o projeto é novo, avise em uma linha que ele não envia até rodar `devflow-setup conectores`.
+Dentro de um projeto, trate só os links que o envolvem e não pergunte de novo sobre modelos, plugins e conectores já configurados.
+
+Se `connectors` já existe, avise em qualquer alcance, em uma linha, que projeto recém-cadastrado não envia até rodar `devflow-setup conectores`.
 
 O alcance vale para Dev, PO e QA.
 
@@ -60,7 +62,7 @@ Siga [Setup de modelos](../devflow/models.md#setup-de-modelos) antes de escolher
 Leia `~/system-design/devflow.json` com Read. O pedido explícito vence o `mode`: use o `mode` só quando o usuário não disser Dev, PO ou QA. Pediram Dev com `mode` em `po` ou `qa`: as travas barram a escrita nos projetos, então peça para trocar antes com `devflow-mode dev`.
 - **Modo PO:** se o argumento for `po` (`devflow-setup po`), se o usuário pedir setup de PO, ou, sem pedido explícito, se `mode` for `po`, siga a seção **"Modo PO"** (mais abaixo) e **pule os passos 3 a 6 do Dev**. Nos outros casos, siga o caminho Dev abaixo.
 - **Modo QA:** se o argumento for `qa` (`devflow-setup qa`), se o usuário pedir setup de QA, ou, sem pedido explícito, se `mode` for `qa`, siga a seção **"Modo QA"** (mais abaixo) e **pule os passos 3 a 6 do Dev**.
-- **Se existe:** mostre um resumo dos projetos no alcance (nome, caminho, stack), os links e quais estão prontos. Pronto é o projeto que tem `docs` na config: só o setup Dev grava esse campo, no fim dos passos 5 e 6. Projeto do alcance fora da config, ou nela sem `docs`, ainda falta: o setup continua dos que faltam, com os passos 3 e 4 só para eles e depois 5 e 6. Se todos os do alcance estão prontos, pergunte o que mudar: adicionar projeto, remover, editar links, atualizar documentos ou revisar plugins. Projeto pronto só é refeito a pedido; rodar o setup dentro de um módulo de um projeto pronto, ou na pasta de um fornecedor, conta como pedido para acrescentar aos documentos o que esses módulos mostram de novo.
+- **Se existe:** mostre um resumo dos projetos no alcance (nome, caminho, stack), os links e quais estão prontos. Pronto é o projeto que tem `docs` na config: só o setup Dev grava esse campo, no fim dos passos 5 e 6. Projeto do alcance fora da config, ou nela sem `docs`, ainda falta: o setup continua dos que faltam, com os passos 3 e 4 só para eles e depois 5 e 6. Junto com a lista dos que faltam, ou sozinho se todos estão prontos, ofereça o que mudar: adicionar projeto, remover, editar links, atualizar documentos ou revisar plugins. Projeto pronto só é refeito a pedido; rodar o setup dentro de um módulo de um projeto pronto, ou na pasta de um fornecedor, conta como pedido para acrescentar aos documentos o que esses módulos mostram de novo.
 - **Se não existe:** pergunte "Dev, PO ou QA?", se o pedido não disser. PO segue a seção "Modo PO", QA a seção "Modo QA"; Dev faz o setup do zero, passos 2 a 7.
 
 ## 2. Plugins
@@ -72,10 +74,10 @@ Verifique Superpowers, Caveman, Ponytail e as ferramentas de revisão disponíve
 Dentro de um projeto, a lista é só ele: pule a busca. Nos outros alcances, procure os repositórios git, trocando `~` pela pasta atual quando não for a home:
 
 ```bash
-find ~ -maxdepth 5 -name .git -not -path '*/.*/*' -not -path '*/node_modules/*' -not -path '*/vendor/*' 2>/dev/null
+find ~ -maxdepth 5 -type d -name .git -not -path '*/.*/*' -not -path '*/node_modules/*' -not -path '*/vendor/*' 2>/dev/null
 ```
 
-- O comando pula pastas ocultas, `node_modules` e `vendor`. Cada resultado é a pasta-mãe do `.git`.
+- O comando pula pastas ocultas, `node_modules` e `vendor`. Cada resultado é a pasta-mãe do `.git`. `-type d` deixa de fora worktrees e submódulos, que têm um arquivo `.git`.
 - Mostre a lista numerada: os projetos que já estão na config aparecem marcados como `(registrado)`, e ao lado de cada um vai a stack que você conseguir ver (`composer.json`, `package.json`, `nuxt.config.*`).
 - Todos vêm incluídos. Pergunte quais o dev quer **tirar**. Ele também pode citar um projeto fora da lista, mais fundo na árvore ou fora da home.
 - Se a busca não achar nada, pergunte os caminhos direto.
@@ -106,7 +108,7 @@ Um projeto por vez. Diga a branch atual; em clone raso ou HEAD destacado (comum 
 
 Ainda no mesmo projeto, siga a seção [AGENTS.md e CLAUDE.md](project-docs.md#agentsmd-e-claudemd). **Só grave com aprovação e nunca descarte uma regra que já existe.**
 
-Depois grave o campo `docs` do projeto (passo 7), mesmo que o usuário recuse mudar o `AGENTS.md` ou o `CLAUDE.md`, e passe para o próximo.
+Depois grave o campo `docs` do projeto (passo 7), mesmo que o usuário recuse mudar o `AGENTS.md` ou o `CLAUDE.md`, e passe para o próximo. Se recusar todos os documentos, grave `docs` só com `dir`, para o projeto não voltar como pendente.
 
 ### Conectores
 

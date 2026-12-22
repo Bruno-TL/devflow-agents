@@ -30,7 +30,7 @@ test('o setup define o alcance pela pasta e grava o mapa por projeto',()=>{
 test('o fluxo lê os documentos do projeto e confere antes de integrar',()=>{
   const text = skill('devflow')
   all(text,[/docs\.files/,/\.\.\/devflow-setup\/project-docs\.md#atualização/,/\*\*Documentos do projeto \(estágio 9\):\*\*/,
-    /Nunca commite.*superpowers\//,/git check-ignore/])
+    /Nunca commite.*superpowers\//])
   assert.match(text.match(/^\| 9 \|.*$/m)[0],/Documentos do projeto.*finishing-a-development-branch/)
   assert.match(fs.readFileSync('agents/devflow.md','utf8'),/documentos do projeto/)
   for (const name of ['devflow','devflow-status']) assert.doesNotMatch(skill(name),/docsInProject/)
@@ -52,4 +52,20 @@ test('pedido explícito, worktree, projeto novo e pasta sem mapa têm regra pró
   assert.match(guide().match(/^## Pasta$[\s\S]+?^## /m)[0],/git rev-parse --show-toplevel/)
   assert.match(skill('devflow'),/raiz da sessão/)
   assert.match(skill('devflow'),/documentação em outra pasta.*`~\/docs\/superpowers\/`/)
+})
+test('monorepo, worktree vizinha e link simbólico não misturam nem perdem conteúdo',()=>{
+  const setup = skill('devflow-setup')
+  assert.match(guide(),/subpasta do repositório.*mesma subpasta/)
+  assert.match(guide(),/`CLAUDE\.md` é link simbólico/)
+  assert.match(guide(),/`\.gitignore` da raiz do projeto/)
+  assert.match(setup,/Projeto já cadastrado mantém o `path`/)
+  assert.match(setup,/-type d -name \.git/)
+  assert.match(setup,/em qualquer alcance.*não envia/)
+  assert.match(setup,/recusar todos os documentos/)
+  assert.match(skill('devflow'),/git -C <path do projeto> check-ignore/)
+})
+test('regras contra perda de dados continuam escritas',()=>{
+  all(skill('devflow-setup'),[/Preserve os outros projetos, o `docs` já gravado, os links que não envolvem o projeto e todos os outros blocos/,
+    /Só remova projeto ou link a pedido/,/PO não cria nem altera documentos e não grava o campo `docs`/])
+  all(guide(),[/\| Pergunte quais módulos usar/,/Nenhuma regra some/])
 })
