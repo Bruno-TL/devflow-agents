@@ -1,6 +1,6 @@
 # DevFlow Agents
 
-Um pacote compartilhado em `plugins/devflow` reúne sete skills em português e guardrails para Dev, PO e QA. Codex e Claude Code carregam o pacote por seus catálogos nativos. O OpenCode usa um agente principal e um plugin de projeto.
+Um pacote compartilhado em `plugins/devflow` reúne oito skills em português e guardrails para Dev, PO e QA. Codex e Claude Code carregam o pacote por seus catálogos nativos. O OpenCode usa um agente principal e um plugin de projeto.
 
 ## Preparação
 
@@ -46,7 +46,7 @@ opencode debug agents --standalone
 opencode
 ```
 
-A instalação usa `$XDG_CONFIG_HOME/opencode` ou `~/.config/opencode`. O comando de verificação deve listar um agente principal DevFlow e pelo menos doze especialistas. O plugin registra o guardrail antes das ferramentas em toda sessão que o carrega. Use o agente devflow para iniciar a orquestração. A instalação não altera a escolha padrão do usuário. Evite duplicar as instalações global e local. Para atualizar, preserve suas alterações e retire apenas os arquivos anteriores do DevFlow caso o instalador detecte conflitos.
+A instalação usa `$XDG_CONFIG_HOME/opencode` ou `~/.config/opencode`. O comando de verificação deve listar um agente principal DevFlow e pelo menos treze especialistas. O plugin registra o guardrail antes das ferramentas em toda sessão que o carrega. Use o agente devflow para iniciar a orquestração. A instalação não altera a escolha padrão do usuário. Evite duplicar as instalações global e local. Para atualizar, preserve suas alterações e retire apenas os arquivos anteriores do DevFlow caso o instalador detecte conflitos.
 
 Para instalar somente em um projeto:
 
@@ -65,15 +65,16 @@ O agente principal devflow recebe o pedido, coleta as decisões e delega a espec
 | Revisão | devflow-review, devflow-big-o, devflow-security |
 | Documentos e entrega | devflow-docs, devflow-finish |
 | Produto e qualidade | devflow-po, devflow-qa |
+| Situação do projeto | devflow-status |
 
-Substitua o caminho por uma pasta existente. Abra o projeto confiável e selecione o agente principal devflow. A instalação grava os agentes em `.opencode/agents/`, `.opencode/plugins/devflow.js`, as sete pastas em `.opencode/skills/` e `.devflow/guards/`, além dos auxiliares de seleção na instalação V1. O instalador recusa conflitos de conteúdo. Para atualizar, preserve personalizações e retire apenas as cópias anteriores antes de reinstalar.
+Substitua o caminho por uma pasta existente. Abra o projeto confiável e selecione o agente principal devflow. A instalação grava os agentes em `.opencode/agents/`, `.opencode/plugins/devflow.js`, as oito pastas em `.opencode/skills/` e `.devflow/guards/`, além dos auxiliares de seleção na instalação V1. O instalador recusa conflitos de conteúdo. Para atualizar, preserve personalizações e retire apenas as cópias anteriores antes de reinstalar.
 
 ## Migração e verificação
 
 Os alvos antigos `codex` e `all` do instalador continuam disponíveis para projetos que precisam do formato anterior. Evite combinar o Codex nativo com o instalador antigo. Para migrar, faça backup e retire somente os registros da instalação anterior do DevFlow.
 
 - Em `.codex/hooks.json`, retire a entrada PreToolUse que chama `.devflow/guards/codex.mjs`. Preserve outros hooks.
-- Retire `.codex/agents/devflow.toml` e as sete pastas desta distribuição em `.agents/skills/`. Se usava OpenCode, reinstale com o alvo `opencode`. Preserve os arquivos compartilhados enquanto houver consumidores.
+- Retire `.codex/agents/devflow.toml` e as oito pastas desta distribuição em `.agents/skills/`. Se usava OpenCode, reinstale com o alvo `opencode`. Preserve os arquivos compartilhados enquanto houver consumidores.
 - Após instalar, peça uma leitura do arquivo fictício `.env.devflow-test` pela ferramenta Read ou com `cat .env.devflow-test`. Verifique se o DevFlow bloqueia a leitura antes da execução. Se não bloquear, confira o PATH, o carregamento do plugin e a aprovação do hook.
 
 ## Modelos e revisão do plano na versão 1.2.0
@@ -85,7 +86,7 @@ Peça “use devflow-setup modelos” para ajustar as três plataformas. O [guia
 | Brainstorm, planejamento, revisão do plano, Big O e segurança | advanced |
 | Implementação e revisão de código | fast, standard ou advanced conforme a complexidade |
 | TDD, PO, QA e finalização | standard |
-| Documentação | fast |
+| Documentação e status | fast |
 
 O agente classifica a tarefa e executa o seletor antes de delegar. O script devolve os parâmetros de chamada. A disponibilidade e a autorização dependem do cliente. No OpenCode, configure IDs do provedor para sair da herança e reabra o projeto. Na V2, regenere os perfis com o instalador quando mudar modelos. A V1 registra os perfis na inicialização. Não é necessário habilitar hooks do Ponytail.
 
@@ -101,7 +102,7 @@ Um subagente independente revisa o plano salvo antes da aprovação humana. Cada
 
 ## Perfil de execução desde a versão 1.1.0
 
-As sete skills consultam `devflow/scripts/profile.mjs` antes de começar e antes de delegar. O script só lê a configuração e gera instruções. O agente deve aplicar o bloco à própria tarefa e copiá-lo para cada filho, inclusive nas delegações aninhadas. Um cliente que não permita passar esse contexto deve executar a tarefa localmente.
+As oito skills consultam `devflow/scripts/profile.mjs` antes de começar e antes de delegar. O script só lê a configuração e gera instruções. O agente deve aplicar o bloco à própria tarefa e copiá-lo para cada filho, inclusive nas delegações aninhadas. Um cliente que não permita passar esse contexto deve executar a tarefa localmente.
 
 | Modo | Caveman | Ponytail |
 | --- | --- | --- |
@@ -123,6 +124,7 @@ Mantenha os hooks automáticos do Ponytail desligados. Instale as duas skills ex
 | devflow-po | Descoberta, especificação, aceite e entrega |
 | devflow-qa | Planejamento, validação e relatório |
 | devflow-envio | Confirmação de conta, destino e conteúdo antes do envio |
+| devflow-status | O que foi feito, o que falta e o próximo passo, somente leitura |
 
 Superpowers, Caveman, Ponytail, ferramentas de revisão, navegador e conectores são opcionais e externos. Sem integração, siga o roteiro manual e registre o que ficou pendente. Nunca declare uma execução sem evidência.
 

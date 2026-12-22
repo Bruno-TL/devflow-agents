@@ -21,7 +21,7 @@ test('os dois catálogos apontam para o mesmo pacote versionado',()=>{
   assert.equal(manifest.version,other.version)
   for (const entry of [other,manifest,codex.plugins[0],claude.plugins[0]])
     assert.equal(entry.name,'devflow')
-  assert.equal(fs.readdirSync(root+'/skills').length,7)
+  assert.equal(fs.readdirSync(root+'/skills').length,8)
 })
 
 function temp(t) {
@@ -103,7 +103,7 @@ test('instalação global V2 respeita XDG, perfis, arquivos do usuário e idempo
   }
   assert.equal(fs.readFileSync(path.join(config,'opencode.json'),'utf8'),'{}')
   assert.equal(fs.readdirSync(path.join(config,'agents')).length,14)
-  assert.equal(fs.readdirSync(path.join(config,'skills')).length,7)
+  assert.equal(fs.readdirSync(path.join(config,'skills')).length,8)
   const plugin=await import(pathToFileURL(path.join(config,'plugins/devflow.js')))
   assert.equal(plugin.default.id,'devflow')
   const agent=path.join(config,'agents/devflow.md')

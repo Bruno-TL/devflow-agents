@@ -99,3 +99,10 @@ test('status usa o nível rápido e só libera a leitura dos docs fora do projet
   assert.deepEqual(openCodeAgents(config)['devflow-status'].permission.external_directory,{'~/docs/superpowers/*':'allow'})
   assert.equal(openCodeAgents(config,true)['devflow-review'].permissions.some(p=>p.action==='external_directory'),false)
 })
+
+test('devflow-status é somente leitura e não presume o que não tem evidência',()=>{
+  const text=fs.readFileSync('plugins/devflow/skills/devflow-status/SKILL.md','utf8')
+  assert.match(text,/próximos passos/)
+  for(const rule of [/somente leitura/i,/sem registro/,/não há plano/,/não é repositório git/,/outra branch/,/outro repositório/,/outro projeto/,/--not HEAD/,/Só citar o caminho não basta/,/Commit posterior ao registro/])
+    assert.match(text,rule)
+})
