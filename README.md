@@ -24,7 +24,7 @@ codex plugin list
 
 Abra uma conversa nova, confira DevFlow em Plugins e revise a confiança do hook em `/hooks` quando disponível. No seletor de skills, procure devflow e peça, por exemplo, “Use o DevFlow para criar filtros de pedidos”. O plugin disponibiliza o fluxo principal como skill. O subagente TOML pertence à instalação antiga por projeto.
 
-O catálogo fica em `.agents/plugins/marketplace.json`. O manifesto nativo `plugins/devflow/plugin.json` usa a extensão `com.openai`. [Guia de plugins do Codex](https://developers.openai.com/plugins/build/plugins).
+O catálogo fica em `.agents/plugins/marketplace.json`. O manifesto do Codex fica em `plugins/devflow/.codex-plugin/plugin.json`. Não crie um `plugin.json` na raiz do plugin: o Codex 0.172 passa a ignorar os hooks sem avisar, e a trava fica desligada. [Guia de plugins do Codex](https://developers.openai.com/plugins/build/plugins).
 
 ## Claude Code
 

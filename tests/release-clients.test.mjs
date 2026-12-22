@@ -144,7 +144,13 @@ test('cada cliente carrega o hook certo',()=>{
   const read = f=>JSON.parse(fs.readFileSync('plugins/devflow/'+f,'utf8'))
   assert.match(read('hooks/hooks.json').hooks.PreToolUse[0].hooks[0].command,/codex\.mjs" --claude$/)
   assert.match(read('hooks/codex.json').hooks.PreToolUse[0].hooks[0].command,/codex\.mjs" --codex$/)
-  assert.equal(read('plugin.json').extensions['com.openai'].hooks,'./hooks/codex.json')
-  assert.ok(JSON.stringify(read('mcp.json').mcpServers.devflow).includes('release-mcp.mjs'))
+  const manifest = read('.codex-plugin/plugin.json')
+  assert.equal(manifest.hooks,'./hooks/codex.json')
+  // Com plugin.json na raiz, o Codex 0.172 ignora os hooks sem avisar e a trava fica desligada.
+  assert.equal(fs.existsSync('plugins/devflow/plugin.json'),false)
+  const { args, cwd } = read(manifest.mcpServers).mcpServers.devflow
+  // O Codex não expande variáveis aqui: o caminho é relativo à raiz do plugin.
+  assert.equal(cwd,'.')
+  assert.ok(fs.existsSync(path.join('plugins/devflow',args[0])))
   assert.equal(fs.existsSync('plugins/devflow/.mcp.json'),false)
 })

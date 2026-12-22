@@ -10,8 +10,8 @@ const json = file => JSON.parse(fs.readFileSync(file,'utf8'))
 const root = path.resolve('plugins/devflow')
 const codex = json('.agents/plugins/marketplace.json')
 const claude = json('.claude-plugin/marketplace.json')
-const manifest = json(root+'/plugin.json')
-const hook = json(root+'/'+manifest.extensions['com.openai'].hooks).hooks.PreToolUse[0].hooks[0]
+const manifest = json(root+'/.codex-plugin/plugin.json')
+const hook = json(root+'/'+manifest.hooks).hooks.PreToolUse[0].hooks[0]
 
 test('os dois catálogos apontam para o mesmo pacote versionado',()=>{
   assert.equal(codex.name,claude.name)
