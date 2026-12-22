@@ -1,0 +1,29 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { parseConfig } from '../plugins/devflow/guards/projects.mjs'
+
+const base = 'plugins/devflow/skills/'
+const skill = name=>fs.readFileSync(base+name+'/SKILL.md','utf8')
+const guide = ()=>fs.readFileSync(base+'devflow-setup/project-docs.md','utf8')
+const all = (text,rules)=>rules.forEach(rule=>assert.match(text,rule))
+
+test('a referência define os seis documentos e as regras de gravação',()=>{
+  const text = guide()
+  for (const name of ['system-design','architecture','design-system','database','api-integration','infrastructure'])
+    assert.ok(text.includes('`'+name+'.md`'),name)
+  all(text,[/^## Documentos$/m,/^## Pasta$/m,/^## Alimentação inicial$/m,/^## Módulos de exemplo no Magento$/m,
+    /^## AGENTS\.md e CLAUDE\.md$/m,/^## Superpowers$/m,/^## Atualização$/m,
+    /git mv/,/@AGENTS\.md/,/60 linhas/,/\.gitignore/,/nunca `git add -f`/i,/antes de push ou PR/i,/raiz do repositório/,
+    /git rev-parse --show-toplevel/,/registration\.php/,/sem perguntar/])
+  assert.ok(text.match(/commite só os documentos alterados/g)?.length >= 2)
+})
+test('o setup define o alcance pela pasta e grava o mapa por projeto',()=>{
+  const text = skill('devflow-setup')
+  all(text,[/\(project-docs\.md\)/,/^## Alcance$/m,/git rev-parse --show-toplevel/,/Dentro de um projeto/,/Na home/,
+    /Em pasta com vários projetos/,/continua dos que faltam/,/merge por `name`/,/não faz commit/])
+  const example = JSON.parse(text.match(/```json\n(\{\n  "version": 1,[\s\S]+?)\n```/)[1])
+  assert.ok(parseConfig(JSON.stringify(example)))
+  assert.ok(example.projects.some(p=>p.docs?.files?.['system-design']))
+  assert.equal('systemDesignRepo' in example.po || 'systemDesignRepo' in example.qa,false)
+})

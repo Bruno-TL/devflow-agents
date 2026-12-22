@@ -1,6 +1,6 @@
 ---
 name: devflow-setup
-description: Configura modelos por tarefa e o devflow nesta máquina — projetos, como se comunicam, AGENTS.md, guias de system-design, plugins e conectores de envio (Jira, Monday, Slack, Gmail). Use em devflow-setup, ou quando o usuário pedir para configurar o devflow, registrar um projeto ou atualizar os guias de um projeto.
+description: Configura modelos por tarefa e o devflow nesta máquina — projetos, como se comunicam, AGENTS.md, documentos do projeto (system-design, architecture, database etc.), plugins e conectores de envio (Jira, Monday, Slack, Gmail). Use em devflow-setup, ou quando o usuário pedir para configurar o devflow, registrar um projeto ou criar e atualizar os documentos de um projeto.
 ---
 
 # Devflow setup
@@ -31,21 +31,36 @@ Pedido: pedido atual do usuário
 Você vai configurar o devflow **nesta máquina**. Cada dev monta a própria config. Fale em pt-BR, **uma pergunta por vez**, e só grave arquivos depois que o usuário confirmar.
 
 Arquivos que você cuida:
-- Config: `~/system-design/devflow.json`.
-- Guias: `~/system-design/<projeto>/docs/`.
+- Config da máquina: `~/system-design/devflow.json`. Crie a pasta `~/system-design` ao gravar, se faltar.
+- Documentos versionados, `AGENTS.md`, `CLAUDE.md` e `.gitignore` de cada projeto, conforme [Documentos do projeto](project-docs.md).
 
-Use sempre o caminho absoluto. Descubra a home com `echo $HOME`.
+Use sempre o caminho absoluto na config. Descubra a home com `echo $HOME`.
+
+O setup não faz commit. Ao terminar, liste os arquivos criados ou alterados em cada repositório para o usuário commitar.
+
+## Alcance
+
+Decida pela pasta em que a sessão está, nesta ordem, e diga em uma linha qual alcance vale:
+
+1. **Na home** (pasta atual igual a `$HOME`): todos os projetos da máquina, um por vez.
+2. **Dentro de um projeto** (um projeto cadastrado contém a pasta, ou `git rev-parse --show-toplevel` responde): só ele. O caminho cadastrado é a raiz do repositório, não a subpasta. Cadastre se faltar.
+3. **Em pasta com vários projetos** (há repositórios abaixo dela): só esses, um por vez.
+4. Nenhum dos casos: peça o caminho do projeto.
+
+Dentro de um projeto, trate só os links que o envolvem e não pergunte de novo sobre modelos, plugins e conectores já configurados. Se `connectors` já existe e o projeto é novo, avise em uma linha que ele não envia até rodar `devflow-setup conectores`.
+
+O alcance vale para Dev, PO e QA.
 
 ## Configuração de modelos
 
-Siga [Setup de modelos](../devflow/models.md#setup-de-modelos) antes de escolher o caminho Dev, PO ou QA. Para um pedido só de modelos, encerre após validar a escolha. Preserve models em toda gravação posterior, inclusive P7 e Q9.
+Siga [Setup de modelos](../devflow/models.md#setup-de-modelos) antes de escolher o caminho Dev, PO ou QA. Para um pedido só de modelos, encerre após validar a escolha. Preserve models em toda gravação posterior, inclusive P7 e Q9. Dentro de um projeto, com `models` já gravado, só trate de modelos se o usuário pedir.
 
 ## 1. Estado atual
 
 Leia `~/system-design/devflow.json` com Read.
 - **Modo PO:** se `mode` for `po`, se o argumento for `po` (`devflow-setup po`), ou se o usuário pedir setup de PO, siga a seção **"Modo PO"** (mais abaixo) e **pule os passos 3 a 6 do Dev**. Nos outros casos, siga o caminho Dev abaixo.
 - **Modo QA:** se `mode` for `qa`, se o argumento for `qa` (`devflow-setup qa`), ou se o usuário pedir setup de QA, siga a seção **"Modo QA"** (mais abaixo) e **pule os passos 3 a 6 do Dev**.
-- **Se existe:** mostre um resumo com os projetos (nome, caminho, stack), os links e quais projetos já têm `docs/README.md`. Pergunte o que mudar: adicionar projeto, remover, editar links, atualizar guias ou revisar plugins. Faça só os passos que valem para a resposta.
+- **Se existe:** mostre um resumo dos projetos no alcance (nome, caminho, stack), os links e quais estão prontos. Pronto é o projeto que tem `docs` na config: só o setup Dev grava esse campo, no fim dos passos 5 e 6. Se há projeto sem `docs`, o setup continua dos que faltam. Se todos estão prontos, pergunte o que mudar: adicionar projeto, remover, editar links, atualizar documentos ou revisar plugins. Projeto pronto só é refeito a pedido.
 - **Se não existe:** pergunte "Dev, PO ou QA?". PO segue a seção "Modo PO", QA a seção "Modo QA"; Dev faz o setup do zero, passos 2 a 7.
 
 ## 2. Plugins
@@ -54,7 +69,7 @@ Verifique Superpowers, Caveman, Ponytail e as ferramentas de revisão disponíve
 
 ## 3. Projetos
 
-Antes de perguntar, procure os repositórios git da home, para o dev não esquecer nenhum:
+Dentro de um projeto, a lista é só ele: pule a busca. Nos outros alcances, procure os repositórios git, trocando `~` pela pasta atual quando não for a home:
 
 ```bash
 find ~ -maxdepth 5 -name .git -not -path '*/.*/*' -not -path '*/node_modules/*' -not -path '*/vendor/*' 2>/dev/null
@@ -62,22 +77,17 @@ find ~ -maxdepth 5 -name .git -not -path '*/.*/*' -not -path '*/node_modules/*' 
 
 - O comando pula pastas ocultas, `node_modules` e `vendor`. Cada resultado é a pasta-mãe do `.git`.
 - Mostre a lista numerada: os projetos que já estão na config aparecem marcados como `(registrado)`, e ao lado de cada um vai a stack que você conseguir ver (`composer.json`, `package.json`, `nuxt.config.*`).
-- Pergunte quais o dev quer registrar. Ele também pode citar um projeto fora da lista, mais fundo na árvore ou fora da home.
+- Todos vêm incluídos. Pergunte quais o dev quer **tirar**. Ele também pode citar um projeto fora da lista, mais fundo na árvore ou fora da home.
 - Se a busca não achar nada, pergunte os caminhos direto.
 
 Para cada projeto escolhido:
-- **Nome:** slug kebab-case único, por exemplo `loja-frontend`. É o mesmo `<projeto>` dos nomes de spec, plano e sdd.
+- **Nome:** slug kebab-case único, por exemplo `loja-frontend`. É o mesmo `<projeto>` dos nomes de spec, plano e sdd. Se o nome já está na config com outro caminho, pergunte antes de gravar.
 - **Caminho:** use o absoluto nativo do cliente, com barras / inclusive no Windows (C:/projetos/loja).
   - Confirme que a pasta existe com `ls`. Se não existir, pergunte de novo.
 - **Stack:** texto curto (`magento2`, `laravel12`, `vue3`, `nuxt`...). Proponha a partir do `composer.json` ou do `package.json`, e o dev confirma.
-- **docsInProject:** `true` faz specs/planos ficarem em `<projeto>/docs/superpowers/`. Não pergunte; preserve se já existir.
-- **AGENTS.md:** veja se existe na raiz e grave como `claudeMd: true|false`.
+- **AGENTS.md:** veja se existe na raiz e grave como `claudeMd: true|false`. Vira `true` quando o passo 6 criar o arquivo.
 
-## 4. AGENTS.md ausente
-
-Para cada projeto sem AGENTS.md, ofereça criar um básico. Leia o projeto e descreva a stack, a estrutura de pastas, como rodar, como testar e as convenções. **Só crie com aprovação. Nunca sobrescreva um AGENTS.md que já existe.**
-
-## 5. Comunicação
+## 4. Comunicação
 
 Pergunte quais projetos conversam entre si. Para cada par:
 - **Direção:** `from` → `to`, por exemplo front → back.
@@ -86,26 +96,27 @@ Pergunte quais projetos conversam entre si. Para cada par:
 
 Proponha o detalhe lendo `.env.example`, `docker-compose*.yml` e as configs de API, e o dev confirma. Ler o `.env` real pede confirmação, porque o DevFlow trava. Diga antes por que precisa ler.
 
-## 6. Guias de system-design
+Grave agora os projetos e os links (regras do passo 7). Projeto novo entra sem `docs`. Assim, se o setup parar no meio, nada se perde.
 
-Pergunte para quais projetos gerar ou atualizar guias. Para cada um, leia o código e escreva em `~/system-design/<projeto>/docs/`:
+## 5. Documentos
 
-- `README.md` com o índice dos guias e uma visão geral: stack, estrutura de pastas, como subir o ambiente, como rodar os testes e onde fica cada coisa.
-- Um arquivo por tipo de artefato **que o projeto realmente tem**. Cada guia copia o padrão real de um exemplo do repositório e cita o caminho desse exemplo. Exemplos:
-  - **Laravel:** `controller.md`, `model.md`, `form-request.md`, `resource.md`, `migration.md`, `job.md`, `testes.md`.
-  - **Magento:** `modulo.md`, `controller.md`, `plugin-observer.md`, `di-xml.md`, `repository.md`, `testes.md`.
-  - **Vue:** `componente.md`, `store-pinia.md`, `service-axios.md`, `rota.md`, `testes.md`.
-- Cada guia diz onde o arquivo vai, a estrutura mínima, as convenções de nome, o que não fazer (erros que o código mostra que o time evita) e como testar.
-- **Guia que já existe:** leia, compare com o código atual e mostre a mudança proposta. **Só grave com aprovação.** Nunca sobrescreva sem perguntar.
-- **Projeto grande:** use subagentes `Explore` para achar exemplos, um projeto por vez.
+Um projeto por vez, siga [Documentos do projeto](project-docs.md): ache ou combine a pasta, leia as fontes, em Magento defina os módulos de exemplo, mostre os rascunhos e grave com aprovação. Trate ali também o `.gitignore` da pasta `superpowers/`.
+
+## 6. AGENTS.md e CLAUDE.md
+
+Ainda no mesmo projeto, siga a seção [AGENTS.md e CLAUDE.md](project-docs.md#agentsmd-e-claudemd). **Só grave com aprovação e nunca descarte uma regra que já existe.**
+
+Depois grave o campo `docs` do projeto (passo 7) e passe para o próximo.
 
 ### Conectores
 
-Depois dos guias, ofereça a seção **Conectores** (mais abaixo): o Dev usa os conectores no "Como testar" e no aviso de PR. O Dev pode pular.
+Depois do último projeto, ofereça a seção **Conectores** (mais abaixo): o Dev usa os conectores no "Como testar" e no aviso de PR. O Dev pode pular.
 
 ## 7. Gravar a config
 
-Monte `~/system-design/devflow.json` neste formato. Mostre o arquivo e grave depois da confirmação.
+Em toda gravação, de qualquer caminho e alcance, releia `~/system-design/devflow.json` e faça merge por `name`. Preserve os outros projetos, o `docs` já gravado, os links que não envolvem o projeto e todos os outros blocos (`models`, `mode`, `configured`, `po`, `qa`, `connectors`, `destinations`, `contacts`). Só remova projeto ou link a pedido do usuário. Mostre a mudança e grave depois da confirmação.
+
+Formato:
 
 ```json
 {
@@ -113,19 +124,19 @@ Monte `~/system-design/devflow.json` neste formato. Mostre o arquivo e grave dep
   "mode": "dev",
   "configured": ["dev"],
   "projects": [
-    { "name": "loja-frontend", "path": "/home/u/projetos/loja-frontend", "stack": "vue3", "claudeMd": true },
-    { "name": "loja-backend", "path": "/home/u/projetos/loja-backend", "stack": "laravel12", "claudeMd": true }
+    { "name": "loja-frontend", "path": "/home/u/projetos/loja-frontend", "stack": "vue3", "claudeMd": true,
+      "docs": { "dir": "docs", "files": { "system-design": "docs/system-design.md", "architecture": "docs/architecture.md", "design-system": "docs/design-system.md", "api-integration": "docs/api-integration.md", "infrastructure": "docs/infrastructure.md" } } },
+    { "name": "loja-backend", "path": "/home/u/projetos/loja-backend", "stack": "laravel12", "claudeMd": true,
+      "docs": { "dir": "docs", "files": { "system-design": "docs/system-design.md", "architecture": "docs/architecture.md", "database": "docs/database.md", "api-integration": "docs/api-integration.md", "infrastructure": "docs/infrastructure.md" } } }
   ],
   "links": [
     { "from": "loja-frontend", "to": "loja-backend", "via": "url", "detail": "VITE_API_URL=http://localhost:8000/api; front chama o back por REST com Sanctum" }
   ],
   "po": {
-    "systemDesignRepo": "git@github.com:empresa/system-design.git",
     "jira": { "loja-backend": { "site": "empresa.atlassian.net", "project": "NFL" } },
     "branches": { "loja-backend": { "production": "main", "staging": "staging", "homolog": "homolog" } }
   },
   "qa": {
-    "systemDesignRepo": "git@github.com:empresa/system-design.git",
     "envs": { "loja-backend": { "staging": "https://staging.loja.com", "homolog": "https://homolog.loja.com", "production": "https://loja.com" } },
     "cypress": { "loja-frontend": "/home/u/projetos/loja-frontend/cypress" },
     "postman": { "loja-backend": "/home/u/projetos/loja-postman" },
@@ -138,20 +149,23 @@ Regras do arquivo:
 - `version` é `1`.
 - `mode` é `dev`, `po` ou `qa`. Ausente = `dev`. Preserve o valor que já existe. Ele só muda com `devflow-mode` ou no fim do setup do PO (P7) ou do QA (Q9).
 - `configured` lista os modos cujo setup terminou nesta máquina. **No fim de qualquer caminho (Dev, PO ou QA), acrescente o modo sem duplicar** e preserve os que já estavam. Config antiga sem `configured` e sem `po`, com projetos, conta como `["dev"]`.
-- `po` só existe depois do setup do PO (campos `systemDesignRepo`, `jira` e `branches`, todos opcionais). Preserve o que já houver ao gravar pelo caminho Dev, e, ao gravar pelo caminho PO, siga o P7 (merge, sem perder projetos Dev nem `links`).
+- `docs` é o mapa dos documentos: `dir` é a pasta e `files` liga cada um dos seis nomes, sem `.md`, ao arquivo que existe. Caminhos relativos à raiz do projeto, com `/`, sem barra no fim e sem `..`.
+- **`docs` inválido bloqueia todas as operações do agente**, inclusive a correção. Confira cada caminho antes de gravar.
+- `docsInProject` e `systemDesignRepo` são de versões antigas: aceitos e ignorados. Não os crie.
+- `po` só existe depois do setup do PO (campos `jira` e `branches`, opcionais). Preserve o que já houver ao gravar pelo caminho Dev, e, ao gravar pelo caminho PO, siga o P7 (merge, sem perder projetos Dev nem `links`).
 - `connectors`, `destinations` e `contacts` (seção **Conectores**) são opcionais. Preserve-os ao gravar por qualquer caminho.
 - Cada `name` é kebab-case e único.
 - `path` é absoluto, sem `/` no fim.
 - `via` é `docker`, `url`, `ngrok` ou `outro`.
 - Configuração inválida bloqueia operações. Oriente a correção manual.
 
-- `qa` só existe depois do setup do QA (campos `systemDesignRepo`, `envs`, `cypress`, `postman` e `jira`, todos opcionais; URLs `http(s)://`). `envs[projeto]` tem `staging`, `homolog` e `production`: a `production` é a que a trava do QA usa. `cypress` e `postman` mapeiam projeto → pasta e só existem se o QA tem e usa a ferramenta. Preserve o bloco ao gravar pelos outros caminhos e, pelo QA, siga o Q9.
+- `qa` só existe depois do setup do QA (campos `envs`, `cypress`, `postman` e `jira`, todos opcionais; URLs `http(s)://`). `envs[projeto]` tem `staging`, `homolog` e `production`: a `production` é a que a trava do QA usa. `cypress` e `postman` mapeiam projeto → pasta e só existem se o QA tem e usa a ferramenta. Preserve o bloco ao gravar pelos outros caminhos e, pelo QA, siga o Q9.
 
 (No exemplo acima os blocos `po` e `qa` aparecem só como ilustração; num setup Dev eles não são criados.)
 
 Releia a configuração antes do próximo fluxo.
 
-O devflow funciona sem setup e em pastas que não estão registradas. Nesses casos ele só não tem os guias.
+O devflow funciona sem setup e em pastas que não estão registradas. Nesses casos ele só não tem o mapa dos documentos.
 
 ## Conectores (todos os modos)
 
@@ -185,26 +199,24 @@ Substitui os passos 3 a 6 do Dev. Continua **uma pergunta por vez**, e só grava
 
 Confira se há skills de descoberta e documentação de produto. Sem elas siga o roteiro de devflow-po.
 
-### P2. System-design
+### P2. Projetos
 
-Peça o link do repositório de system-design (GitHub).
-- `~/system-design` não existe: `git clone <link> ~/system-design`.
-- Existe com o mesmo remoto (`git -C ~/system-design remote get-url origin`): `git -C ~/system-design pull --ff-only`.
-- Existe com **outro** remoto, ou não é um clone: **pare e pergunte**. Nunca sobrescreva.
-- Sem acesso: explique que o PO precisa pedir permissão de leitura do repositório no GitHub.
-- O `devflow.json` não deve ser versionado. Se `devflow.json` não estiver no `.gitignore` do clone, acrescente a linha `devflow.json` em `~/system-design/.git/info/exclude` lendo o arquivo e gravando com Edit/Write (nunca `echo >>`: o Bash não pode escrever em `~/system-design`).
-- O `devflow.json` só é gravado no P7. Até lá o modo PO não está ativo e as travas não atrapalham o clone.
+Siga o **Alcance**. Na home, pergunte de quais projetos o PO é responsável e peça o link do repositório de código de cada um. Dentro de um clone, é só aquele projeto. O PO pode pular o link: sem código clonado, o projeto não entra em `projects`, e avise que ele segue sem documentos.
 
-### P3. Projetos
+Sem acesso ao repositório: explique que o PO precisa pedir permissão de leitura no GitHub.
 
-Liste as pastas de `~/system-design/` que têm `docs/README.md` e pergunte de quais o PO é responsável.
+### P3. Código
 
-### P4. Código
-
-Para cada projeto escolhido, peça o link do repositório de código e a pasta (padrão `~/projetos/<projeto>`). O PO pode pular projetos: sem código clonado, o projeto não entra em `projects` e segue só com os guias.
-1. `git clone --depth 1 --no-single-branch <link> <pasta>` (só leitura, sem instalar nada).
+Para cada projeto com link, combine a pasta (padrão `~/projetos/<projeto>`).
+1. `git clone --depth 1 --no-single-branch <link> <pasta>` (só leitura, sem instalar nada). Se a pasta já existe com o mesmo remoto, use como está. Com outro remoto, ou se não é um clone, **pare e pergunte**. Nunca sobrescreva.
 2. `git -C <pasta> ls-remote --heads origin`: liste as branches, proponha qual é Production, Staging e Homolog e o PO confirma. Ambiente sem branch fica de fora.
 3. Guarde o projeto em `projects` (`name`, `path` absoluto, `stack`) e o mapa em `po.branches[projeto]` (`production`, `staging`, `homolog`).
+
+O `devflow.json` só é gravado no P7. Até lá o modo PO não está ativo e as travas não atrapalham o clone.
+
+### P4. Documentos
+
+Diga quais dos seis documentos existem no clone, pela ordem da seção [Pasta](project-docs.md#pasta). O PO não cria nem altera documentos e não grava o campo `docs`: ele marca que o setup Dev terminou. Se não há nenhum, avise que o Dev do projeto precisa rodar o `devflow-setup`.
 
 ### P5. Conectores
 
@@ -216,7 +228,7 @@ Rode `pandoc --version`. Se faltar, mostre `sudo apt install pandoc` e rode **s�
 
 ### P7. Gravar
 
-Monte o `devflow.json` no formato do passo 7 do Dev. Se já existir, faça **merge**: `projects` por `name` (acrescenta ou atualiza os do PO e mantém os projetos Dev existentes), `links` intactos, `po` mesclado (`systemDesignRepo`, `jira` e `branches` por projeto). Acrescente `"po"` em `configured` sem duplicar e defina `mode: "po"`. Sem arquivo, crie com `links: []`. Mostre o arquivo e grave depois da confirmação.
+Monte o `devflow.json` no formato do passo 7 do Dev. Se já existir, faça **merge**: `projects` por `name` (acrescenta ou atualiza os do PO e mantém os projetos Dev existentes), `links` intactos, `po` mesclado (`jira` e `branches` por projeto). Acrescente `"po"` em `configured` sem duplicar e defina `mode: "po"`. Sem arquivo, crie com `links: []`. Mostre o arquivo e grave depois da confirmação.
 
 Ao terminar, diga que o fluxo começa com `devflow-po <atividade>`.
 
@@ -228,17 +240,17 @@ Substitui os passos 3 a 6 do Dev. Continua **uma pergunta por vez**, e só grava
 
 Nenhum plugin é obrigatório; para enviar, ao menos um conector (Jira, Monday, Slack ou Gmail, no Q7). Recomende a extensão do Chrome (claude-in-chrome) para o navegador. Rode `claude plugin list` só se o QA quiser conferir.
 
-### Q2. System-design
+### Q2. Projetos
 
-Igual ao **P2 do PO**: clone ou `pull --ff-only`, parar se o remoto for outro, e `devflow.json` no `.git/info/exclude`.
+Igual ao **P2 do PO**, com os projetos que o QA vai testar.
 
-### Q3. Projetos
+### Q3. Código
 
-Liste as pastas de `~/system-design/` que têm `docs/README.md` e pergunte quais o QA vai testar.
+Igual ao **P3 do PO**, **sem** o mapa de branches (o QA testa ambientes, não código): clone raso, só leitura, e o projeto vai para `projects` (`name`, `path` absoluto, `stack`).
 
-### Q4. Código
+### Q4. Documentos
 
-Igual ao **P4 do PO**, **sem** o mapa de branches (o QA testa ambientes, não código): clone raso, só leitura, e o projeto vai para `projects` (`name`, `path` absoluto, `stack`).
+Igual ao **P4 do PO**.
 
 ### Q5. Ambientes
 
@@ -263,6 +275,6 @@ Igual ao **P6 do PO** (`pandoc --version`; instalar só com aprovação).
 
 ### Q9. Gravar
 
-Igual ao **P7 do PO**, com `qa` no lugar de `po`: merge em `projects` por `name` (mantém os projetos Dev e PO), `links` intactos, `qa` mesclado (`systemDesignRepo`, `envs`, `cypress`, `postman` e `jira` por projeto), sem apagar o bloco `po`. Acrescente `"qa"` em `configured` sem duplicar e defina `mode: "qa"`. Sem arquivo, crie com `links: []`. Mostre o arquivo e grave depois da confirmação. Mudar depois os alvos de `qa` no `devflow.json` pede confirmação do QA (trava).
+Igual ao **P7 do PO**, com `qa` no lugar de `po`: merge em `projects` por `name` (mantém os projetos Dev e PO), `links` intactos, `qa` mesclado (`envs`, `cypress`, `postman` e `jira` por projeto), sem apagar o bloco `po`. Acrescente `"qa"` em `configured` sem duplicar e defina `mode: "qa"`. Sem arquivo, crie com `links: []`. Mostre o arquivo e grave depois da confirmação. Mudar depois os alvos de `qa` no `devflow.json` pede confirmação do QA (trava).
 
 Ao terminar, diga que o fluxo começa com `devflow-qa <CHAVE-JIRA>`.
