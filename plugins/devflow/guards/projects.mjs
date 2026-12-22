@@ -16,7 +16,18 @@ const ENVS = new Set([
     'staging',
     'homolog'
 ]);
+const DOCS = new Set([
+    'system-design',
+    'architecture',
+    'design-system',
+    'database',
+    'api-integration',
+    'infrastructure'
+]);
+// Relativo à raiz do projeto: sem barra invertida, unidade do Windows, "." ou "..".
+const relPath = (v)=>isStr(v) && !/\\|^[A-Za-z]:/.test(v) && v.split('/').every((s)=>s !== '' && s !== '.' && s !== '..');
 const strMap = (v, ok)=>isObj(v) && Object.values(v).every((x)=>isStr(x) && ok(x));
+const validDocs = (d)=>isObj(d) && (d.dir === undefined || relPath(d.dir)) && (d.files === undefined || strMap(d.files, relPath) && Object.keys(d.files).every((k)=>DOCS.has(k)));
 function validQa(q) {
     return isObj(q) && (q.systemDesignRepo === undefined || isStr(q.systemDesignRepo)) && (q.jira === undefined || isObj(q.jira)) && (q.cypress === undefined || strMap(q.cypress, (s)=>s.startsWith('/'))) && (q.postman === undefined || strMap(q.postman, (s)=>s.startsWith('/'))) && (q.envs === undefined || isObj(q.envs) && Object.values(q.envs).every((e)=>isObj(e) && Object.keys(e).every((k)=>ENVS.has(k)) && strMap(e, (s)=>/^https?:\/\//.test(s))));
 }
@@ -57,6 +68,7 @@ export function parseConfig(text) {
         if (p.stack !== undefined && !isStr(p.stack)) return null;
         if (p.claudeMd !== undefined && typeof p.claudeMd !== 'boolean') return null;
         if (p.docsInProject !== undefined && typeof p.docsInProject !== 'boolean') return null;
+        if (p.docs !== undefined && !validDocs(p.docs)) return null;
         seen.add(p.name);
         projects.push({
             ...p,
@@ -130,5 +142,4 @@ export function linkedOf(cfg, active) {
     }
     return out;
 }
-export const guideIndex = (home, name)=>`${home}/system-design/${name}/docs/README.md`;
-export const projectDocs = (cfg)=>(cfg?.projects ?? []).filter((p)=>p.docsInProject).map((p)=>`${p.path}/docs/superpowers`);
+export const projectDocs = (cfg)=>(cfg?.projects ?? []).map((p)=>`${p.path}/${p.docs?.dir ?? 'docs'}/superpowers`);

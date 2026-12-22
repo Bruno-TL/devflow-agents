@@ -43,6 +43,26 @@ for (const [mode,tool,args,deny] of [
   config(mode)
   assert.equal(Boolean(check(tool,args,root,home)),deny)
 })
+const withProject = extra=>fs.writeFileSync(cfg,JSON.stringify({version:1,projects:[{name:'shop',path:root,...extra}]}))
+const write = file=>check('write',{filePath:file,content:'ok'},root,home)
+test('specs e planos vão para a pasta docs do projeto cadastrado',()=>{
+  for (const extra of [{},{docs:{}},{docsInProject:true},{docsInProject:false},{docs:{dir:'docs',files:{'system-design':'docs/system-design.md'}}}]) {
+    withProject(extra)
+    for (const kind of ['specs','plans','sdd']) assert.equal(write(path.join(root,'docs/superpowers',kind,'a.md')),undefined)
+    assert.equal(write(path.join(home,'docs/superpowers/plans/a.md')),undefined)
+    assert.match(write(path.join(home,'other/docs/superpowers/plans/a.md')),/pasta de documentos/)
+  }
+  withProject({docs:{dir:'site/docs'}})
+  assert.equal(write(path.join(root,'site/docs/superpowers/plans/a.md')),undefined)
+  assert.match(write(path.join(root,'docs/superpowers/plans/a.md')),/pasta de documentos/)
+})
+test('docs inválido invalida a configuração',()=>{
+  for (const docs of [null,[],'docs',{dir:''},{dir:'/docs'},{dir:'../docs'},{dir:'a/../b'},{dir:'docs/'},{dir:'.'},{dir:'a\\b'},{dir:'C:/docs'},
+    {files:[]},{files:{database:'/x.md'}},{files:{database:'../x.md'}},{files:{database:1}},{files:{controller:'docs/controller.md'}}]) {
+    withProject({docs})
+    assert.match(write(path.join(root,'a.md')) ?? 'aceito',/inválida/,JSON.stringify(docs))
+  }
+})
 test('preserva hooks existentes, instala duas vezes e executa os adaptadores',async()=>{
   config('dev')
   fs.mkdirSync(path.join(root,'.codex'))
