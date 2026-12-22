@@ -38,8 +38,8 @@ for (const [tool_name,tool_input,blocked] of [
   ['NotebookEdit',{notebook_path:'demo.ipynb',new_source:'print(1)'},false]
 ]) test('PreToolUse do pacote em '+tool_name,t=>{
   const home = temp(t)
-  const script = /^node "\$\{CLAUDE_PLUGIN_ROOT\}\/(.+)"$/.exec(hook.command)[1]
-  const result = spawnSync(process.execPath,[path.join(root,script)],{
+  const [,script,client] = /^node "\$\{CLAUDE_PLUGIN_ROOT\}\/(.+)" (--codex)$/.exec(hook.command)
+  const result = spawnSync(process.execPath,[path.join(root,script),client],{
     cwd:home,env:{...process.env,HOME:home,USERPROFILE:home},
     input:JSON.stringify({cwd:home,tool_name,tool_input}),encoding:'utf8'})
   assert.equal(result.status,0,result.stderr)
@@ -85,8 +85,8 @@ test('OpenCode V2 gera orquestrador e especialistas sem modelos fixos',async t=>
   const {default:plugin}=await import(pathToFileURL(dest+'/.opencode/plugins/devflow.js'))
   let before
   await plugin.setup({location:{directory:dest},tool:{hook(event,cb){assert.equal(event,'execute.before');before=cb}}})
-  assert.throws(()=>before({tool:'read',input:{path:'.env'}}),/DevFlow/)
-  assert.doesNotThrow(()=>before({tool:'read',input:{path:'README.md'}}))
+  await assert.rejects(before({tool:'read',input:{path:'.env'}}),/DevFlow/)
+  await before({tool:'read',input:{path:'README.md'}})
 })
 
 test('instalação global V2 respeita XDG, perfis, arquivos do usuário e idempotência',async t=>{

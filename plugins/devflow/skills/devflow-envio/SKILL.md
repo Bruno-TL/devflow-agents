@@ -22,7 +22,7 @@ respectivamente, inclusive nas chamadas seguintes do fluxo. "normal mode" usa am
 Ao sair de Dev ou encerrar a tarefa principal, encerre os dois estilos mesmo na mesma conversa.
 PO e QA suspendem qualquer estilo Dev anterior. Não altere hooks ou preferências persistentes.
 
-Use as ferramentas equivalentes do cliente ativo. Nomes devflow-* referem-se a skills. Se uma integração faltar, informe a limitação e não simule resultados. Respeite bloqueios dos guardrails. Ações negadas exigem intervenção manual.
+Use as ferramentas equivalentes do cliente ativo. Nomes devflow-* referem-se a skills. Se uma integração faltar, informe a limitação e não simule resultados. Respeite bloqueios dos guardrails. Quando o DevFlow pedir confirmação, quem decide é o usuário, no botão. No Codex, chame a ferramenta `liberar` com o id informado no bloqueio. Ação negada ou não liberada exige intervenção manual: não tente outro caminho.
 
 Envio: pedido atual do usuário
 
