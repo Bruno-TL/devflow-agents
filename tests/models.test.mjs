@@ -106,3 +106,13 @@ test('devflow-status é somente leitura e não presume o que não tem evidência
   for(const rule of [/somente leitura/i,/sem registro/,/não há plano/,/não é repositório git/,/outra branch/,/outro repositório/,/outro projeto/,/--not HEAD/,/Só citar o caminho não basta/,/Commit posterior ao registro/])
     assert.match(text,rule)
 })
+
+test('o formato da resposta não força "não feito" nem inventa próximo passo',()=>{
+  const text=fs.readFileSync('plugins/devflow/skills/devflow-status/SKILL.md','utf8')
+  const format=text.match(/```text\n([\s\S]*?)```/)[1]
+  assert.match(format,/^Plano: .*não há plano/m)
+  assert.match(format,/^Sem registro: /m)
+  assert.match(format,/^Falta: .*\[commit: <hash> <assunto>\].*\[commit: nenhum na saída recebida\]/m)
+  assert.match(format,/^Próximo passo: .*não há plano/m)
+  assert.match(fs.readFileSync('agents/devflow.md','utf8'),/^Exceção:.*devflow-status/m)
+})
