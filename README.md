@@ -119,7 +119,7 @@ Mantenha os hooks automáticos do Ponytail desligados. Instale as duas skills ex
 | --- | --- |
 | devflow | Brainstorm, plano, build, TDD, revisão, Big O, revisão humana, segurança e finalização |
 | devflow-big-o | Análise de custo, referências e script de medição de crescimento |
-| devflow-setup | Projetos, guias, ambientes e conectores |
+| devflow-setup | Projetos, documentos de cada projeto, ambientes e conectores |
 | devflow-mode | Consulta ou troca de Dev, PO e QA |
 | devflow-po | Descoberta, especificação, aceite e entrega |
 | devflow-qa | Planejamento, validação e relatório |
@@ -127,6 +127,26 @@ Mantenha os hooks automáticos do Ponytail desligados. Instale as duas skills ex
 | devflow-status | O que foi feito, o que falta e o próximo passo, somente leitura |
 
 Superpowers, Caveman, Ponytail, ferramentas de revisão, navegador e conectores são opcionais e externos. Sem integração, siga o roteiro manual e registre o que ficou pendente. Nunca declare uma execução sem evidência.
+
+## Documentação do projeto desde a versão 1.5.0
+
+O `devflow-setup` cria, a partir do código e com sua aprovação, até seis documentos na pasta `docs` de cada projeto: `system-design.md`, `architecture.md`, `design-system.md`, `database.md`, `api-integration.md` e `infrastructure.md`. Eles são versionados com o projeto. O `AGENTS.md` fica curto e aponta para eles, e o `CLAUDE.md` importa o `AGENTS.md`. As regras completas estão em [Documentos do projeto](plugins/devflow/skills/devflow-setup/project-docs.md).
+
+| Onde rodar o setup | O que ele configura |
+| --- | --- |
+| Na home | Todos os projetos da máquina, um por vez |
+| Dentro de um projeto | Só aquele projeto |
+| Em pasta com vários projetos | Os projetos abaixo dela |
+
+O `devflow.json` guarda, por projeto, o mapa do que foi criado:
+
+```json
+{"name":"loja","path":"/home/user/loja","docs":{"dir":"docs","files":{"system-design":"docs/system-design.md","database":"docs/database.md"}}}
+```
+
+Os caminhos em `docs` são relativos à raiz do projeto, com `/`, sem barra no fim e sem `..`. Um valor inválido bloqueia as operações até a correção manual. Specs, planos e sdd do Superpowers ficam em `<docs.dir>/superpowers/`, fora do git pelo `.gitignore` do projeto. No estágio 9 e antes de push ou PR, o DevFlow pergunta se deve atualizar o que ficou desatualizado.
+
+Ao vir da 1.4, rode `devflow-setup` de novo. Os guias em `~/system-design/<projeto>` deixam de ser lidos, e os campos `docsInProject` e `systemDesignRepo` são aceitos, mas não têm efeito. PO e QA leem a documentação no clone do projeto.
 
 ## Configuração e limites
 
