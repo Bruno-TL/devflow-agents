@@ -104,7 +104,7 @@ export default class Mapa extends View {
     }
     const desenharNo = no => {
       const p = d.pos[no.id], quadro = div().id('no-'+no.id).absolute().left(px(p.x)).top(py(p.y)).size(LADO*z).rounded(8*z).border(1.5).border_color(cor[no.situacao])
-        .bg(t.surface).flex().items_center().justify_center().child(icone(no,18*z)).tooltip(`${no.nome}: ${FALA[no.situacao]}`)
+        .bg(t.surface).flex().items_center().justify_center().child(icone(no,18*z)).tooltip(`${no.nome}: ${FALA[no.situacao]}`).accessibility_label(`${no.nome}: ${FALA[no.situacao]}`)
       return quadro.when(no.id === 'tarefa',e=>e.rounded_l(LADO*z/2)).when(no.situacao === 'futuro',e=>e.border_dashed())
         .when(!!no.terminal,e=>e.cursor_pointer().hover(s=>s.bg(t.hover)).on_click(()=>{ if (!this.arrastou) run('pane.focus',{terminal:no.terminal}) }))
     }
@@ -120,7 +120,7 @@ export default class Mapa extends View {
         .flex().items_center().justify_center().text_size(9*Math.max(z,0.8)).text_color(t.foreground).cursor_pointer().tooltip('Subagentes desta sessão')
         .child(String(total(no))).on_click((_e,cx)=>{ if (!this.arrastou) { this.lista = no.id; cx.notify() } })
     }
-    const lista = no => div().id('lista').absolute().top(26).right(8).w(240).max_h(Math.max(60,h-34)).overflow_y_scroll().occlude().p(8).flex().flex_col().gap(4)
+    const lista = no => div().id('lista').absolute().top(26).right(8).w(240).max_h(Math.max(60,h-34)).overflow_y_scroll().on_scroll_wheel((_e,cx)=>cx.stop_propagation()).p(8).flex().flex_col().gap(4)
       .bg(t.popover).border(1).border_color(t.border).rounded(8).text_size(11).on_mouse_down_out((_e,cx)=>{ this.lista = null; cx.notify() })
       .child(div().text_color(t.muted).child('Subagentes de '+no.nome))
       .children([...no.subs,...Array.isArray(no.encerrados) ? no.encerrados : []].map(s=>div().flex().items_center().gap(6)
