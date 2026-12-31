@@ -1,6 +1,6 @@
 // Mapa de execução do DevFlow no Herdr. Só mostra: o clique leva à sessão, nada é aberto, fechado ou respondido aqui.
 import { View, div, svg, image, PathBuilder } from 'gpui-kit'
-import { theme, terminals, agents, focused, spaces, readTextFile, run, props, settings, checking, window as janela } from 'herdr'
+import { theme, terminals, agents, panes, focused, spaces, readTextFile, run, props, settings, checking, window as janela } from 'herdr'
 import { ALTURA, ALTURA_SUB, LADO, SUB, dispor, escolherExec, montar, montarSessoes } from './modelo.js'
 
 const VALIDADE = 10_000
@@ -14,6 +14,9 @@ const sub = e => JSON.stringify({t:'Explore',e,i:0,d:'exemplo'})
 const EXEMPLO = [{versao:1,etapa:5,orquestrador:'t1',sessoes:['planner','builder','reviewer'].map((papel,i)=>({n:i+1,papel,nome:papel,endereco:papel,cliente:'claude',subagentes:2}))},
   [{address:'t1',status:'working'},{address:'builder',name:'builder',status:'idle'},{address:'reviewer',name:'reviewer',status:'working',labels:{'devflow.sub.a':sub('working'),'devflow.sub.b':sub('done')}}]]
 
+// Ajudante aberto sem painel não aceita foco: espia por cima, como faz a lista de agentes do Herdr.
+const irPara = terminal => panes().some(p=>p.terminal === terminal) ? run('pane.focus',{terminal}) : run('terminal.peek',{terminal})
+
 export default class Mapa extends View {
   init(_props,cx) {
     this.estado = null
@@ -24,7 +27,7 @@ export default class Mapa extends View {
 
   foco() {
     const f = focused()
-    return {terminal:f?.terminal,espaco:f?.space ?? spaces().find(s=>s.active)?.id,aba:f?.tab}
+    return {terminal:f?.terminal,espaco:f?.space ?? spaces().find(s=>s.active)?.id,aba:f?.tab,fixa:props()?.exec}
   }
 
   grafo() {
@@ -32,7 +35,7 @@ export default class Mapa extends View {
     const desde = new Map(agents().map(a=>[a.address,a.since])), agora = Date.now()
     const lista = terminals().map(t=>({...t,desde:desde.get(t.address) ?? null})), foco = this.foco()
     const exec = escolherExec(lista,foco)
-    return {exec,...(exec && exec === this.exec && montar(this.estado,lista,agora)) || montarSessoes(lista,foco.espaco,agora)}
+    return {exec,...(exec && exec === this.exec && montar(this.estado,lista,agora,exec)) || montarSessoes(lista,foco.espaco,agora)}
   }
 
   atualizar(cx) {
@@ -106,7 +109,7 @@ export default class Mapa extends View {
       const p = d.pos[no.id], quadro = div().id('no-'+no.id).absolute().left(px(p.x)).top(py(p.y)).size(LADO*z).rounded(8*z).border(1.5).border_color(cor[no.situacao])
         .bg(t.surface).flex().items_center().justify_center().child(icone(no,18*z)).tooltip(`${no.nome}: ${FALA[no.situacao]}`).accessibility_label(`${no.nome}: ${FALA[no.situacao]}`)
       return quadro.when(no.id === 'tarefa',e=>e.rounded_l(LADO*z/2)).when(no.situacao === 'futuro',e=>e.border_dashed())
-        .when(!!no.terminal,e=>e.cursor_pointer().hover(s=>s.bg(t.hover)).on_click(()=>{ if (!this.arrastou) run('pane.focus',{terminal:no.terminal}) }))
+        .when(!!no.terminal,e=>e.cursor_pointer().hover(s=>s.bg(t.hover)).on_click(()=>{ if (!this.arrastou) irPara(no.terminal) }))
     }
     const desenharSub = s => {
       const p = d.pos['sub:'+s.id]
@@ -156,7 +159,7 @@ export default class Mapa extends View {
       .children(g.nos.filter(no=>total(no) > 0).map(contador))
       .child(div().absolute().top(6).left(10).text_size(11).text_color(t.muted).child(g.titulo))
       .child(div().absolute().top(4).right(8).flex().gap(4).text_size(10).child(botao('ajustar','Ajustar',(_e,cx)=>{ this.vista = null; cx.notify() }))
-        .when(!props()?.aba,e=>e.child(botao('aba','Abrir em aba',()=>run('tab.new',{name:'Mapa',mod:'devflow-mapa',props:{aba:true}})))))
+        .when(!props()?.aba,e=>e.child(botao('aba','Abrir em aba',()=>run('tab.new',{name:'Mapa',mod:'devflow-mapa',props:{aba:true,exec:this.exec}})))))
       .when(!!aberto,e=>e.child(lista(aberto)))
   }
 }

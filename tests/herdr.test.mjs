@@ -37,6 +37,7 @@ test('a skill do orquestrador cobre o ciclo inteiro das sessões',()=>{
   assert.match(texto,/\*\*Subagentes:\*\* qualquer papel pode abrir/)
   assert.doesNotMatch(texto,/nem abra subagente|sem subagentes/)
   assert.doesNotMatch(texto,/sleep/)
+  assert.match(texto,/sessao\.mjs" concluir --exec/)
   assert.ok(texto.split('\n').length <= 150)
 })
 test('as outras skills sabem do modo',()=>{

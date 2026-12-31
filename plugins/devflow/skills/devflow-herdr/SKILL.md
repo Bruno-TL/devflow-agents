@@ -128,3 +128,4 @@ Planner e revisores abrem no projeto principal, com os outros em `--add`. O buil
 - Depois de cada resultado de plan-reviewer, reviewer ou dev-reviewer, rode `node "<base>/scripts/sessao.mjs" conferir <nome> --exec "<exec>"`. Se `mudou` não vier vazio, uma sessão que só podia ler mexeu no projeto: pare e mostre ao usuário.
 - Depois de cada correção do builder com reviewer ou dev-reviewer aberto, rode o mesmo comando com `--renovar`, antes de devolver o trabalho a cada um.
 - Etapa aceita: `node "<base>/scripts/sessao.mjs" encerrar <nome> --exec "<exec>"`. Nunca feche sessão que não esteja no `estado.json`.
+- Etapa 9 terminada: `node "<base>/scripts/sessao.mjs" concluir --exec "<exec>"`, para o mapa do Herdr soltar a feature.

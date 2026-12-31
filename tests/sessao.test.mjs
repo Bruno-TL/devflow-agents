@@ -440,3 +440,12 @@ test('encerrar guarda quantos subagentes a sessão usou',t=>{
   saida(g.run('encerrar',nome,'--exec',g.exec))
   assert.equal(g.estado().sessoes[0].subagentes,0)
 })
+
+test('concluir tira a feature do mapa, sem tocar em outra',t=>{
+  const f = comSessao(t), outra = {'devflow.exec':'/docs/outra'}
+  f.hc({ls:{terminals:[{address:'t3',name:'orq',labels:{'devflow.exec':f.exec}},{...viva[0],labels:{'devflow.exec':f.exec}},{address:'t8',name:'x',labels:outra},{address:'t9',name:'y'}]}})
+  const antes = f.chamadas('label').length
+  assert.deepEqual(saida(f.run('concluir','--exec',f.exec)),{concluida:f.exec,terminais:2})
+  assert.deepEqual(f.chamadas('label').slice(antes),[['label','t3','devflow.exec='],['label',viva[0].address,'devflow.exec=']])
+  assert.equal(f.chamadas('kill').length,0)
+})

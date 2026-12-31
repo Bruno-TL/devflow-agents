@@ -14,7 +14,7 @@ const no = (g,id)=>g.nos.find(n=>n.id === id)
 const sub = (e,i,extra={})=>JSON.stringify({t:'Explore',e,i,...extra})
 
 test('feature nova mostra os oito nós, com a tarefa pronta e o planner trabalhando',()=>{
-  const g = montar(estado(1,sessao('planner')),[orq(),viva('planner',{status:'working',desde:AGORA-20_000})],AGORA)
+  const g = montar(estado(1,sessao('planner')),[orq(),viva('planner',{status:'working',desde:AGORA-20_000})],AGORA,exec)
   assert.equal(g.titulo,'Estágio 1/9 · Brainstorm')
   assert.deepEqual(g.nos.map(n=>[n.id,n.situacao]),[['tarefa','pronto'],['planner','trabalhando'],['plan-reviewer','futuro'],['builder','futuro'],['reviewer','futuro'],['corrigir','futuro'],['dev-reviewer','futuro'],['finalizar','futuro']])
   assert.equal(no(g,'planner').detalhe,'gpt-6.3-astra · 20 s')
@@ -45,7 +45,21 @@ test('vale a última sessão do papel, conferida por nome e endereço',()=>{
   const g = montar(estado(2,antiga,nova),[orq(),viva('plan-reviewer',{status:'working'})],AGORA)
   assert.equal(no(g,'plan-reviewer').situacao,'trabalhando')
   const outro = montar(estado(2,nova),[orq(),term('e-plan-reviewer','outra coisa',{status:'working'})],AGORA)
-  assert.deepEqual([no(outro,'plan-reviewer').situacao,no(outro,'plan-reviewer').terminal],['pronto',null])
+  assert.deepEqual([no(outro,'plan-reviewer').situacao,no(outro,'plan-reviewer').terminal],['erro',null])
+})
+
+test('sessão que fechou antes da hora aparece como erro, não como pronta',()=>{
+  const em = (etapa,extra,...vivas)=>no(montar(estado(etapa,sessao('planner',extra)),[orq(),...vivas],AGORA),'planner').situacao
+  assert.equal(em(1,{}),'erro')
+  assert.equal(em(1,{},viva('planner',{state:'finished'})),'erro')
+  assert.equal(em(3,{}),'pronto')
+  assert.equal(em(1,{aberta:false}),'pronto')
+})
+
+test('a tarefa leva o nome da feature mostrada, não da atual do orquestrador',()=>{
+  const outra = orq({labels:{'devflow.exec':'/docs/2026-12-31-loja-outra-implementation'}})
+  assert.equal(no(montar(estado(3),[outra],AGORA,exec),'tarefa').detalhe,'loja-filtro')
+  assert.equal(no(montar(estado(3),[],AGORA,exec),'tarefa').detalhe,'loja-filtro')
 })
 
 test('do estágio 5 ao 8, builder trabalhando acende o Corrigir',()=>{
@@ -86,7 +100,9 @@ test('subagente aparece no agente que o criou, e o encerrado vai para o contador
 test('subagente sem aviso de fim não fica preso',()=>{
   const labels = {'devflow.sub.a':sub('working',AGORA-31*MIN)}
   const com = extra=>no(montar(estado(5,sessao('reviewer')),[orq(),viva('reviewer',{labels,...extra})],AGORA),'reviewer')
-  assert.equal(com({status:'working'}).subs.length,1)
+  assert.equal(com({status:'working',desde:AGORA-32*MIN}).subs.length,1,'trabalha sem parar desde antes dele')
+  assert.equal(com({status:'working',desde:AGORA-MIN}).subs.length,0,'parou e voltou a trabalhar depois dele')
+  assert.equal(com({status:'working',desde:null}).subs.length,0)
   assert.deepEqual([com({status:'idle'}).subs.length,com({status:'idle'}).encerrados.length],[0,1])
   assert.deepEqual([com({state:'finished'}).subs.length,com({state:'finished'}).encerrados.length],[0,1])
   const recente = no(montar(estado(5,sessao('reviewer')),[orq(),viva('reviewer',{labels:{'devflow.sub.a':sub('working',AGORA-MIN)}})],AGORA),'reviewer')
@@ -108,6 +124,9 @@ test('a feature vem do terminal em foco, da aba e, por fim, da mais recente do e
   assert.equal(escolherExec(lista,{terminal:'d',espaco:'sp1',aba:'tb3'}),'/e2')
   assert.equal(escolherExec(lista,{terminal:null,espaco:'sp2',aba:null}),null)
   assert.equal(escolherExec([],{terminal:null,espaco:null,aba:null}),null)
+  const fixo = {terminal:null,espaco:'sp1',aba:null,fixa:'/e1'}
+  assert.equal(escolherExec(lista,fixo),'/e1','aba própria fica na feature em que foi aberta')
+  assert.equal(escolherExec(lista,{...fixo,fixa:'/acabou'}),'/e2')
 })
 
 test('estado ausente, pela metade ou de outra versão devolve null',()=>{
@@ -175,7 +194,8 @@ test('o painel não fixa cor nem age sobre sessões',()=>{
   const main = fs.readFileSync(painel+'main.js','utf8')
   assert.doesNotMatch(main,/#[0-9a-f]{3,8}\b/i)
   assert.doesNotMatch(main,/terminal\.(kill|run|write|new|send)|writeTextFile|\bexec\(|\bhc\(/)
-  assert.deepEqual([...main.matchAll(/run\('([^']+)'/g)].map(m=>m[1]).sort(),['pane.focus','tab.new'])
+  assert.deepEqual([...main.matchAll(/run\('([^']+)'/g)].map(m=>m[1]).sort(),['pane.focus','tab.new','terminal.peek'])
+  assert.match(main,/props:\{aba:true,exec:this\.exec\}/)
   const mod = JSON.parse(fs.readFileSync(painel+'mod.json','utf8'))
   assert.equal(mod.place,'none')
   assert.deepEqual(mod.palette.map(p=>[p.command,p.args]),[['layout.toggle',{id:'devflow-painel'}]])

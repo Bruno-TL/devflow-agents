@@ -241,6 +241,14 @@ function etapa({exec,args:[numero]}) {
   return {etapa:estado.etapa}
 }
 
+// Fim da feature: sem o rótulo, o mapa volta a mostrar as sessões abertas.
+function concluir({exec}) {
+  obrigatorio(exec)
+  const marcados = vivos().filter(t=>t.labels?.['devflow.exec'] === exec)
+  for (const t of marcados) hc('label',t.address,'devflow.exec=')
+  return {concluida:exec,terminais:marcados.length}
+}
+
 function verificar() {
   const roda = (programa,...args) => {
     try {
@@ -259,7 +267,7 @@ function verificar() {
     aviso:'O login do Codex e do Claude Code só se confirma ao abrir a sessão.'}
 }
 
-const COMANDOS = {abrir,vigiar,conferir,encerrar,retomar,etapa}
+const COMANDOS = {abrir,vigiar,conferir,encerrar,retomar,etapa,concluir}
 
 async function principal() {
   const {values:opcoes,positionals:[comando,...args]} = parseArgs({allowPositionals:true,options:{

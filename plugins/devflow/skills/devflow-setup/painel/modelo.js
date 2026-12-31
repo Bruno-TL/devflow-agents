@@ -23,20 +23,21 @@ function subagentes(t,agora) {
     let s
     try { s = JSON.parse(valor) } catch {}
     if (!['working','done'].includes(s?.e)) continue
-    // Sessão interrompida não avisa o fim. Subagente em segundo plano pode seguir com a sessão parada, daí o prazo.
-    const ativo = s.e === 'working' && !acabou(t) && (t.status === 'working' || agora-s.i < SEM_NOTICIA)
+    // Sessão interrompida não avisa o fim, e o subagente em segundo plano pode seguir com ela parada: daí o prazo.
+    // Além dele, só conta se a sessão trabalha sem parar desde antes do subagente.
+    const ativo = s.e === 'working' && !acabou(t) && (agora-s.i < SEM_NOTICIA || t.status === 'working' && t.desde != null && t.desde <= s.i)
     ;(ativo ? subs : encerrados).push({id:chave.slice(12),nome:String(s.t ?? 'subagente'),detalhe:String(s.d ?? curto(s.m) ?? ''),situacao:ativo ? 'trabalhando' : 'pronto'})
   }
   return {subs,encerrados}
 }
 
-export function escolherExec(terminais,{terminal,espaco,aba}) {
+export function escolherExec(terminais,{terminal,espaco,aba,fixa}) {
   const com = terminais.filter(t=>!acabou(t) && t.labels?.['devflow.exec']).sort((a,b)=>(b.created_ms ?? 0)-(a.created_ms ?? 0))
-  const t = com.find(t=>t.address === terminal) ?? (aba && com.find(t=>t.labels['herdr.tab'] === aba)) ?? (espaco && com.find(t=>t.labels['herdr.space'] === espaco))
+  const t = com.find(t=>fixa && t.labels['devflow.exec'] === fixa) ?? com.find(t=>t.address === terminal) ?? (aba && com.find(t=>t.labels['herdr.tab'] === aba)) ?? (espaco && com.find(t=>t.labels['herdr.space'] === espaco))
   return t?.labels['devflow.exec'] ?? null
 }
 
-export function montar(estado,terminais,agora) {
+export function montar(estado,terminais,agora,exec) {
   if (estado?.versao !== 1 || !Number.isInteger(estado.etapa) || !ETAPAS[estado.etapa-1] || !Array.isArray(estado.sessoes) || !estado.sessoes.every(s=>s && typeof s === 'object')) return null
   const {etapa,sessoes} = estado, orq = terminais.find(t=>t.address === estado.orquestrador && !acabou(t))
   const ultima = papel => sessoes.findLast(s=>s.papel === papel)
@@ -50,11 +51,13 @@ export function montar(estado,terminais,agora) {
     if (!s) return no(id,NOMES[id],icone,null,'futuro','')
     const texto = id === 'reviewer' && t?.status === 'working' && {6:'Big O',8:'Security'}[etapa] || (curto(s.modelo) ?? s.cliente)
     if (id === 'builder' && corrigindo) return no(id,NOMES[id],icone,null,'pronto',texto)
-    const situacao = !t || acabou(t) ? 'pronto' : ATIVA[t.status] ?? (PASSOU[id](etapa) ? 'pronto' : 'parada')
+    const passou = PASSOU[id](etapa)
+    // Aberta no estado, mas sem terminal: fechou antes de a etapa ser aceita.
+    const situacao = !t || acabou(t) ? (s.aberta && !passou ? 'erro' : 'pronto') : ATIVA[t.status] ?? (passou ? 'pronto' : 'parada')
     return no(id,NOMES[id],icone,t,situacao,detalhar(texto,t,agora),t ? {} : {encerrados:s.subagentes ?? 0})
   }
   const revisao = sessoes.find(s=>s.papel === 'reviewer')
-  const feature = /^\d{4}-\d{2}-\d{2}-(.+)-implementation$/.exec((orq?.labels?.['devflow.exec'] ?? '').split('/').at(-1))?.[1]
+  const feature = /^\d{4}-\d{2}-\d{2}-(.+)-implementation$/.exec((exec ?? '').split('/').at(-1))?.[1]
   const meu = nome => `mods/devflow-mapa/${nome}.svg`, noFim = etapa === 9
   return {titulo:`Estágio ${etapa}/9 · ${ETAPAS[etapa-1]}`,ligas:LIGAS,nos:[
     no('tarefa','Tarefa',meu('tarefa'),orq,!noFim && orq?.status === 'blocked' ? 'permissao' : 'pronto',feature ?? 'você'),

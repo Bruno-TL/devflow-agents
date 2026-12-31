@@ -162,14 +162,14 @@ Limites: o OpenCode ainda não participa. Só o Claude Code orquestra. Fora do H
 
 Para o Herdr desktop. Embaixo dos terminais, em cerca de 20% da altura, aparecem as pastas do projeto do terminal em foco e um mapa com os estágios, as sessões e os subagentes da feature. Sem feature em andamento, o mapa mostra as sessões abertas e quem abriu quem.
 
-Peça `devflow-setup painel`. O setup mostra o que vai gravar e pede confirmação. Ele cria um layout separado, `devflow`; o padrão do Herdr não muda, e `ctrl-shift-l` alterna entre os layouts. Na busca de comandos do Herdr, "Mostrar ou esconder o painel do DevFlow" libera o espaço.
+Peça `devflow-setup painel`. O setup mostra o que vai gravar e pede confirmação. Ele cria um layout separado, `devflow`; o padrão do Herdr não muda, e o setup informa o comando para voltar a ele. O mapa instalado é uma cópia: peça `devflow-setup painel` de novo depois de atualizar o plugin. Na busca de comandos do Herdr, "Mostrar ou esconder o painel do DevFlow" libera o espaço.
 
 | No mapa | Significa |
 | --- | --- |
 | borda verde | pronto |
 | borda azul | trabalhando |
 | borda âmbar | esperando uma permissão sua |
-| borda vermelha | erro |
+| borda vermelha | erro, ou sessão que fechou antes de terminar a etapa |
 | borda neutra | sessão parada, por exemplo esperando a sua resposta |
 | borda tracejada | ainda não abriu |
 | número no canto | subagentes; clique para ver quais |
