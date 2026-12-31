@@ -33,6 +33,9 @@ test('a skill do orquestrador cobre o ciclo inteiro das sessões',()=>{
   for (const trecho of ['STATUS: PRONTO','../devflow/SKILL.md','Só o Claude Code orquestra','--renovar','--cliente','só para a sessão que o usuário autorizou','pergunte antes de trocar outro papel','- **dev-reviewer:**','| 7. Code Review Dev | dev-reviewer |']) assert.ok(texto.includes(trecho),trecho)
   // O usuário escolhe a execução ao aprovar o plano; subagentes com revisão por tarefa é o padrão.
   for (const trecho of ['Execução: subagentes','Execução: direta','superpowers:subagent-driven-development','superpowers:executing-plans','(padrão)']) assert.ok(texto.includes(trecho),trecho)
+  // Qualquer estágio pode abrir subagente; o limite do papel vale também para ele.
+  assert.match(texto,/\*\*Subagentes:\*\* qualquer papel pode abrir/)
+  assert.doesNotMatch(texto,/nem abra subagente|sem subagentes/)
   assert.doesNotMatch(texto,/sleep/)
   assert.ok(texto.split('\n').length <= 150)
 })
