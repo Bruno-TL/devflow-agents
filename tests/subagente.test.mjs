@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -73,6 +73,20 @@ test('descrição longa é cortada e perde quebra de linha',t=>{
   f.avisar('SubagentStart')
   assert.equal(f.rotulo().d.length,80)
   assert.match(f.rotulo().d,/^linha um x+$/)
+})
+
+test('no início, espera um pouco pela descrição, que chega logo depois do aviso',t=>{
+  const f = fixture(t), pasta = path.join(f.dir,'s1/subagents')
+  const depois = spawn(process.execPath,['-e',`setTimeout(()=>{fs.mkdirSync(${JSON.stringify(pasta)},{recursive:true});fs.writeFileSync(${JSON.stringify(pasta+'/agent-a1.meta.json')},'{"description":"Contar"}')},150)`])
+  t.after(()=>depois.kill())
+  f.avisar('SubagentStart')
+  assert.equal(f.rotulo().d,'Contar')
+})
+
+test('agente interno do cliente, sem tipo, não entra no mapa',t=>{
+  const f = fixture(t)
+  f.avisar('SubagentStop',{agent_type:''})
+  assert.deepEqual(f.chamadas(),[])
 })
 
 test('nunca leva a resposta do agente',t=>{

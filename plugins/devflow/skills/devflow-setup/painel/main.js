@@ -1,12 +1,12 @@
 // Mapa de execução do DevFlow no Herdr. Só mostra: o clique leva à sessão, nada é aberto, fechado ou respondido aqui.
 import { View, div, svg, image, PathBuilder } from 'gpui-kit'
 import { theme, terminals, agents, panes, focused, spaces, readTextFile, run, props, settings, checking, window as janela } from 'herdr'
-import { ALTURA, ALTURA_SUB, LADO, SUB, dispor, escolherExec, montar, montarSessoes } from './modelo.js'
+import { ALTURA, ALTURA_SUB, LADO, SUB, TEXTO, dispor, escolherExec, montar, montarSessoes } from './modelo.js'
 
 const VALIDADE = 10_000
 const limitar = (v,min,max) => Math.max(min,Math.min(max,v))
 const zoomApp = () => Number(settings().zoom) || 1
-const cores = t => ({pronto:t.done,trabalhando:t.working,permissao:t.blocked,erro:t.ansi1,parada:t.muted,futuro:t.dim})
+const cores = t => ({pronto:t.ansi2,trabalhando:t.ansi4,permissao:t.ansi3,erro:t.ansi1,parada:t.muted,futuro:t.dim})
 const FALA = {pronto:'pronto',trabalhando:'trabalhando',permissao:'esperando uma permissão',erro:'erro',parada:'parada',futuro:'ainda não abriu'}
 
 // Só para o herdr-app check, que não tem janela nem sessões: desenha um mapa completo e acusa o que quebrar.
@@ -96,7 +96,7 @@ export default class Mapa extends View {
       return camada(c.move_to(px(x1),py(y1)).cubic_bezier_to(px(x2),py(y2),px(x1),py(m),px(x2),py(m)),cor[s.situacao])
     }
 
-    const texto = (conteudo,tamanho,c) => div().w_full().text_center().truncate().text_size(tamanho*z).line_height(tamanho*1.35*z).text_color(c).child(conteudo)
+    const texto = (conteudo,tamanho,c) => div().w_full().text_center().truncate().text_size(tamanho*z).line_height(1.35).text_color(c).child(conteudo)
     const legenda = (x,y,largura,nome,detalhe,apagado) => div().absolute().left(px(x-largura/2)).top(py(y)).w(largura*z).flex().flex_col()
       .child(texto(nome,11,apagado ? t.muted : t.foreground))
       .child(texto(detalhe,9.5,t.muted).font_family(settings().font_family))
@@ -154,7 +154,7 @@ export default class Mapa extends View {
       .children(ligas).children(ligasSub)
       .children([...portas.values()].map(([x,y])=>div().absolute().left(x-3*z).top(y-3*z).size(6*z).rounded(3*z).bg(t.dim)))
       .children(g.nos.map(desenharNo)).children(subs.map(([,s])=>desenharSub(s)))
-      .children(g.nos.map(no=>legenda(d.pos[no.id].x+LADO/2,d.pos[no.id].y+LADO+3,84,no.nome,no.detalhe,no.situacao === 'futuro')))
+      .children(g.nos.map(no=>legenda(d.pos[no.id].x+LADO/2,d.pos[no.id].y+LADO+3,TEXTO,no.nome,no.detalhe,no.situacao === 'futuro')))
       .children(subs.map(([,s])=>legenda(d.pos['sub:'+s.id].x+SUB/2,d.pos['sub:'+s.id].y+SUB+2,76,s.nome,s.detalhe,false)))
       .children(g.nos.filter(no=>total(no) > 0).map(contador))
       .child(div().absolute().top(6).left(10).text_size(11).text_color(t.muted).child(g.titulo))

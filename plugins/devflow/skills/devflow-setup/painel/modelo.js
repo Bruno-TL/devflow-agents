@@ -93,7 +93,8 @@ export function montarSessoes(terminais,espaco,agora) {
 
 // Medidas na escala 1. Posições são o canto do quadrado; o nome fica centrado embaixo.
 export const LADO = 36, SUB = 24, ALTURA = 67, ALTURA_SUB = 52
-const TEXTO = 84, TEXTO_SUB = 76, COLUNA = 92
+export const TEXTO = 94
+const TEXTO_SUB = 76, COLUNA = 97
 const COLUNAS = {tarefa:0,planner:1,'plan-reviewer':2,builder:3,reviewer:4,corrigir:5.2,'dev-reviewer':5.2,finalizar:6.2}
 const FILEIRAS = {corrigir:0,'dev-reviewer':2,finalizar:2}
 const caixaNo = p => ({x:p.x-(TEXTO-LADO)/2,y:p.y,w:TEXTO,h:ALTURA})
@@ -113,12 +114,12 @@ function fluxo(nos,alturas,comSubs) {
   return fechar(pos,caixas,16)
 }
 
-function arvore(nos,ligas) {
+function arvore(nos,ligas,limite) {
   const pos = {}, caixas = [], pai = new Map(ligas.map(([a,b])=>[b,a]))
-  let y = 0
+  let y = 0, x0 = 0
   const por = (no,nivel) => {
     if (pos[no.id]) return
-    const p = pos[no.id] = {x:nivel*(COLUNA+18),y}
+    const p = pos[no.id] = {x:x0+nivel*(COLUNA+18),y}
     caixas.push(caixaNo(p))
     const antes = y
     for (const s of no.subs) {
@@ -128,8 +129,20 @@ function arvore(nos,ligas) {
     for (const filho of nos.filter(n=>pai.get(n.id) === no.id)) por(filho,nivel+1)
     if (y === antes) y += ALTURA+8
   }
-  for (const no of nos) if (!pai.has(no.id)) por(no,0)
-  for (const no of nos) por(no,0)
+  const raiz = no => {
+    if (pos[no.id]) return
+    const topo = y, antes = caixas.length, ids = new Set(Object.keys(pos))
+    por(no,0)
+    // Passou da altura: a árvore inteira vai para o alto de uma coluna nova.
+    if (!topo || y-8 <= limite) return
+    const novo = Math.max(...caixas.slice(0,antes).map(c=>c.x+c.w))+24+(TEXTO-LADO)/2, dx = novo-x0
+    for (const p of [...Object.keys(pos).filter(id=>!ids.has(id)).map(id=>pos[id]),...caixas.slice(antes)]) { p.x += dx; p.y -= topo }
+    x0 = novo
+    y -= topo
+  }
+  for (const no of nos) if (!pai.has(no.id)) raiz(no)
+  // Sobra só quem está em um círculo de pais.
+  for (const no of nos) raiz(no)
   return fechar(pos,caixas,0)
 }
 
@@ -142,7 +155,7 @@ function fechar(pos,caixas,folga) {
 export function dispor({nos,ligas},{largura,altura}) {
   const caber = d => Math.min(1,(largura-16)/(d.tamanho.w || 1),(altura-4)/(d.tamanho.h || 1))
   const pronto = (d,compacto) => ({...d,compacto,escala:Math.max(0.6,caber(d))})
-  if (nos[0]?.id !== 'tarefa') return pronto(arvore(nos,ligas),false)
+  if (nos[0]?.id !== 'tarefa') return pronto(arvore(nos,ligas,altura-4),false)
   const amplo = fluxo(nos,[0,90,190],true)
   return caber(amplo) >= 0.8 ? pronto(amplo,false) : pronto(fluxo(nos,[0,58,104],false),true)
 }

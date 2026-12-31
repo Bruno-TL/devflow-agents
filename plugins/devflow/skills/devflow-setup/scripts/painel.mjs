@@ -13,10 +13,11 @@ export function comPainel(layout) {
   const pai = (function achar(no) { return no.children?.some(c=>c.id === 'work-body') ? no : (no.children ?? []).map(achar).find(Boolean) })(novo)
   if (!pai) falha('o layout padrão do Herdr mudou e não tem mais a área "work-body". Atualize o DevFlow.')
   const i = pai.children.findIndex(c=>c.id === 'work-body'), corpo = pai.children[i]
-  const bloco = (id,weight,content) => ({id,type:'block',size:{weight},background:'canvas',content})
+  const bloco = (id,weight,content) => ({id,type:'block',size:{weight},background:'canvas',radius:11,content})
   pai.children[i] = {id:'devflow-corpo',type:'column',...corpo.size ? {size:corpo.size} : {},gap:8,children:[{...corpo,size:{weight:4}},
+    // A margem vazia no fim só serve para o gap alinhar o mapa com a borda direita dos terminais.
     {id:'devflow-painel',type:'row',size:{weight:1},min:120,gap:8,children:[
-      bloco('devflow-pastas',1,{mod:'files',props:{bare:true}}),bloco('devflow-mapa',3,{mod:'devflow-mapa'})]}]}
+      bloco('devflow-pastas',1,{mod:'files',props:{bare:true}}),bloco('devflow-mapa',3,{mod:'devflow-mapa'}),{id:'devflow-margem',type:'row',size:{px:0},children:[]}]}]}
   return {...novo,title:'DevFlow'}
 }
 

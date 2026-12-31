@@ -10,7 +10,7 @@ const script = path.resolve('plugins/devflow/skills/devflow-setup/scripts/painel
 const origem = path.resolve('plugins/devflow/skills/devflow-setup/painel')
 const padrao = ()=>({id:'root',type:'row',titlebar:'none',preview:'x.svg',children:[
   {id:'sidebar',type:'column',size:{px:268},children:[]},
-  {id:'work',type:'column',children:[{id:'tabs',type:'block',size:{px:46}},{id:'work-body',type:'row',children:[{id:'main',type:'block'}]},{id:'work-bottom',type:'row',size:{px:8}}]}]})
+  {id:'work',type:'column',children:[{id:'tabs',type:'block',size:{px:46}},{id:'work-body',type:'row',children:[{id:'main',type:'block'}]},{id:'work-bottom',type:'row',size:{px:8},children:[]}]}]})
 const falso = `#!${process.execPath}
 const fs = require('node:fs'), path = require('node:path'), pasta = path.dirname(__filename), args = process.argv.slice(2)
 fs.appendFileSync(path.join(pasta,'chamadas.jsonl'),JSON.stringify(args)+'\\n')
@@ -48,7 +48,11 @@ test('comPainel divide a área de trabalho em 4 para 1',()=>{
   assert.deepEqual(corpo.children[0].children,padrao().children[1].children[1].children)
   const painel = corpo.children[1], blocos = painel.children.filter(c=>c.type === 'block')
   assert.deepEqual([painel.type,painel.min],['row',120])
+  assert.deepEqual(painel.children.at(-1).size,{px:0},'alinha com a margem direita dos terminais')
   assert.deepEqual(blocos.map(c=>[c.id,c.size,c.content]),[['devflow-pastas',{weight:1},{mod:'files',props:{bare:true}}],['devflow-mapa',{weight:3},{mod:'devflow-mapa'}]])
+  // O Herdr recusa o layout inteiro se um row, column ou stack não tiver children.
+  const conferir = no => { if (no.type !== 'block') assert.ok(Array.isArray(no.children),no.id); no.children?.forEach(conferir) }
+  conferir(corpo)
   assert.deepEqual(novo.children[0],padrao().children[0])
   assert.equal(novo.titlebar,'none')
 })

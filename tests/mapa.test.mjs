@@ -149,7 +149,7 @@ test('pais em círculo não travam o mapa',()=>{
   assert.equal(Object.keys(dispor(g,{largura:900,altura:176}).pos).length,2)
 })
 
-const caixas = (g,d)=>g.nos.map(n=>({id:n.id,x:d.pos[n.id].x-24,y:d.pos[n.id].y,w:84,h:67}))
+const caixas = (g,d)=>g.nos.map(n=>({id:n.id,x:d.pos[n.id].x-29,y:d.pos[n.id].y,w:94,h:67}))
   .concat(d.compacto ? [] : g.nos.flatMap(n=>n.subs).map(s=>({id:'sub:'+s.id,x:d.pos['sub:'+s.id].x-26,y:d.pos['sub:'+s.id].y,w:76,h:52})))
 function semCruzar(g,d) {
   const c = caixas(g,d)
@@ -196,6 +196,8 @@ test('o painel não fixa cor nem age sobre sessões',()=>{
   assert.doesNotMatch(main,/terminal\.(kill|run|write|new|send)|writeTextFile|\bexec\(|\bhc\(/)
   assert.deepEqual([...main.matchAll(/run\('([^']+)'/g)].map(m=>m[1]).sort(),['pane.focus','tab.new','terminal.peek'])
   assert.match(main,/props:\{aba:true,exec:this\.exec\}/)
+  // No Herdr, working e done mudam de cor conforme o tema; o desenho aprovado usa verde, azul, âmbar e vermelho.
+  assert.match(main,/pronto:t\.ansi2,trabalhando:t\.ansi4,permissao:t\.ansi3,erro:t\.ansi1/)
   const mod = JSON.parse(fs.readFileSync(painel+'mod.json','utf8'))
   assert.equal(mod.place,'none')
   assert.deepEqual(mod.palette.map(p=>[p.command,p.args]),[['layout.toggle',{id:'devflow-painel'}]])
@@ -206,4 +208,12 @@ test('os ícones próprios do mapa existem',()=>{
     const nome = /^mods\/devflow-mapa\/(.+)$/.exec(icone)?.[1]
     if (nome) assert.match(fs.readFileSync(painel+nome,'utf8'),/^<svg /)
   }
+})
+
+test('muitas sessões soltas usam a largura e cabem no painel baixo',()=>{
+  const lab = {'herdr.space':'s'}, filhos = ['g','h'].map(id=>term(id,id,{parent:'a'}))
+  const g = montarSessoes([...['a','b','c','d','e','f'].map(id=>term(id,id,{labels:lab})),...filhos],'s',AGORA), d = dispor(g,{largura:1100,altura:176})
+  assert.ok(d.escala > 0.9 && d.tamanho.h*d.escala <= 176,JSON.stringify([d.escala,d.tamanho]))
+  semCruzar(g,d)
+  assert.ok(d.pos.g.x > d.pos.a.x && d.pos.h.x > d.pos.a.x,'filhos à direita de quem os abriu')
 })
