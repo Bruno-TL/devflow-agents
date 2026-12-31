@@ -1,5 +1,5 @@
 import { createInterface } from 'node:readline'
-import { approve, pending } from './release.mjs'
+import { approve, pending, refuse } from './release.mjs'
 
 // Servidor MCP mínimo: a pergunta vai do cliente direto para o usuário, sem passar pelo agente.
 const send = m => process.stdout.write(JSON.stringify({jsonrpc:'2.0',...m})+'\n')
@@ -33,6 +33,7 @@ createInterface({input:process.stdin}).on('line',line=>{
     const { id, release } = waiting.get(m.id)
     waiting.delete(m.id)
     if (m.result?.action === 'accept' && m.result.content?.decisao === 'liberar' && approve(release)) return answer(id,'Liberado uma vez. Repita exatamente o mesmo comando, na mesma pasta.')
+    refuse(release)
     return answer(id,'O usuário não liberou. Não tente de outra forma.',true)
   }
   if (!m.method || m.id === undefined) return

@@ -64,7 +64,8 @@ test('Claude Code recebe a pergunta, e só ele',()=>{
   assert.equal(hook(['--claude'],{...claude,permission_mode:'bypassPermissions'}).permissionDecision,'deny')
   assert.equal(hook(['--claude'],event()).permissionDecision,'deny')
   assert.equal(hook([],claude).permissionDecision,'deny')
-  assert.equal(hook(['--claude'],{...claude,tool_input:{command:'ssh a@b'}}).permissionDecision,'deny')
+  assert.equal(hook(['--claude'],{...claude,tool_input:{command:'ssh a@b'}}).permissionDecision,'ask')
+  assert.equal(hook(['--claude'],{...claude,tool_input:{command:'ssh-add'}}).permissionDecision,'deny')
   assert.equal(hook(['--claude'],{...claude,tool_input:{command:'ls'}}),undefined)
 })
 test('Codex bloqueia, indica a liberação e deixa passar uma vez',()=>{
@@ -76,9 +77,11 @@ test('Codex bloqueia, indica a liberação e deixa passar uma vez',()=>{
   approve(id,home)
   assert.equal(hook(['--codex'],e),undefined)
   assert.equal(hook(['--codex'],e).permissionDecision,'deny')
-  const ssh = hook(['--codex'],event({tool_input:{command:'ssh a@b'}}))
-  assert.equal(ssh.permissionDecision,'deny')
-  assert.doesNotMatch(ssh.permissionDecisionReason,/[0-9a-f]{32}/)
+  for (const [command,released] of [['ssh a@b',true],['ssh-add',false]]) {
+    const v = hook(['--codex'],event({tool_input:{command}}))
+    assert.equal(v.permissionDecision,'deny')
+    assert.equal(/[0-9a-f]{32}/.test(v.permissionDecisionReason),released,command)
+  }
 })
 
 const mcp = async (id,action,content={},capabilities={elicitation:{}})=>{
@@ -100,7 +103,10 @@ test('o servidor mostra o comando real e só o aceite do usuário libera',async(
   // Codex sem aprovações aceita sozinho, mas não preenche a escolha.
   const yes = {decisao:'liberar'}
   for (const [action,content,ok] of [['decline',null,false],['cancel',yes,false],['accept',{},false],['accept',null,false],['accept',{decisao:'nao'},false],['accept',yes,true]]) {
-    const seen = await mcp(request(e,'motivo',home),action,content)
+    const id = request(e,'motivo',home)
+    const seen = await mcp(id,action,content)
+    // O texto do pedido pode ter endereço de servidor: recusado, não fica em disco.
+    assert.equal(fs.existsSync(file(id)),ok)
     assert.deepEqual(seen.tools.map(t=>t.name),['liberar'])
     assert.match(seen.form.message,/rm -rf tmp/)
     assert.ok(seen.form.message.includes(root))
@@ -134,7 +140,7 @@ test('OpenCode V2 pergunta por formulário, que o --auto não responde',async()=
   assert.deepEqual(yes.forms[0].fields[0].options.map(o=>o.value),['nao','liberar'])
   for (const state of [{status:'answered',answer:{decisao:'nao'}},{status:'answered',answer:{}},{status:'cancelled'},undefined])
     await assert.rejects((await run(state)).call(),/não liberou/)
-  for (const command of ['ssh a@b','rm '+'x'.repeat(5000)]) {
+  for (const command of ['ssh-add','rm '+'x'.repeat(5000)]) {
     const r = await run(accepted,command)
     await assert.rejects(r.call(),/DevFlow/)
     assert.equal(r.forms.length,0)

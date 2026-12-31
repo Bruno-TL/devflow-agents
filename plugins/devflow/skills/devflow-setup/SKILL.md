@@ -116,7 +116,7 @@ Depois do último projeto, se `connectors` ainda não existe, ofereça a seção
 
 ## 7. Gravar a config
 
-Em toda gravação, de qualquer caminho e alcance, releia `~/system-design/devflow.json` e faça merge por `name`. Preserve os outros projetos, o `docs` já gravado, os links que não envolvem o projeto e todos os outros blocos (`models`, `mode`, `configured`, `po`, `qa`, `connectors`, `destinations`, `contacts`). Só remova projeto ou link a pedido do usuário. Mostre a mudança e grave depois da confirmação.
+Em toda gravação, de qualquer caminho e alcance, releia `~/system-design/devflow.json` e faça merge por `name`. Preserve os outros projetos, o `docs` já gravado, os links que não envolvem o projeto e todos os outros blocos (`models`, `mode`, `herdr`, `configured`, `po`, `qa`, `connectors`, `destinations`, `contacts`). Só remova projeto ou link a pedido do usuário. Mostre a mudança e grave depois da confirmação.
 
 Formato:
 

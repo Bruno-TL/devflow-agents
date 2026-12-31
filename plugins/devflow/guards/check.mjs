@@ -6,7 +6,9 @@ import { poWrite, poMcp, poBash, isSigned, bashTargets } from './po-guards.mjs'
 import { qaWrite, qaMcp, qaBash, qaTool } from './qa-guards.mjs'
 import { isSecretFile, readsSecret, secretLiteral, tokenIn } from './secrets.mjs'
 import { outbound, sendBlocked, sendRule } from './connectors.mjs'
-import { SSH_CMD, RSYNC_REMOTE, KEY_PATH, isDelete, MCP_DELETE } from './shell.mjs'
+import { KEY_PATH, isDelete, MCP_DELETE } from './shell.mjs'
+import { classify, sshAccess, worstTarget } from './remote.mjs'
+import { hcAccess } from './hc.mjs'
 
 const norm = s => s.replaceAll('\\','/').replace(/^([A-Za-z]):\//, (_,drive)=>'/'+drive.toLowerCase()+'/')
 const inside = (p,root) => p === root || p.startsWith(root+'/')
@@ -15,6 +17,8 @@ const confirm = reason => ({ask:true,reason})
 const manual = block('Ação restrita. Solicite execução manual ao usuário.')
 const deletion = confirm('Exclusão: precisa da confirmação do usuário.')
 const secret = confirm('Arquivo de segredos: precisa da confirmação do usuário.')
+const access = (what,{kind,env}) => kind === 'restricted' ? confirm(what+' para '+env+': precisa da permissão do usuário.') :
+  kind === 'unknown' ? confirm(what+': ambiente não reconhecido. Precisa da permissão do usuário.') : undefined
 const verdict = v => v ? {ask:v.decision === 'ask',reason:v.reason} : undefined
 // Proibição vence confirmação: liberar uma parte não pode liberar o resto.
 const worst = list => list.find(v=>v && !v.ask) || list.find(Boolean) || undefined
@@ -67,11 +71,17 @@ export function decide(tool, args, cwd=process.cwd(), base=os.homedir()) {
     return inspect(args.filePath ?? args.file_path ?? args.notebook_path ?? args.path,args.content ?? args.newString ?? args.new_string ?? args.new_source ?? JSON.stringify(args.edits ?? []),name !== 'read')
   if (['bash','shell','powershell','exec_command'].includes(name)) {
     const cmd = args.command ?? args.cmd
-    if (!cmd || SSH_CMD.test(cmd) || RSYNC_REMOTE.test(cmd) || KEY_PATH.test(cmd) || RELEASES.test(cmd) || FORGE.test(cmd) ||
-        /\b(ssh|scp)\.exe\s/i.test(cmd) || tokenIn(cmd)) return manual
+    if (!cmd) return manual
+    const ssh = sshAccess(cmd), hc = hcAccess(cmd)
+    if (restricted && (hc.acts || hc.hosts.length)) return manual
+    // A chave usada na conexão (-i) é aceita uma vez: outra menção à mesma chave continua bloqueada.
+    const rest = (ssh?.keys ?? []).filter(key=>!/\$\(|`/.test(key)).reduce((text,key)=>text.replace(key,()=>''),cmd)
+    if (ssh && (restricted || ssh.kind === 'forbidden') || KEY_PATH.test(rest) || RELEASES.test(cmd) || FORGE.test(cmd) || tokenIn(cmd)) return manual
     const deletes = isDelete(cmd) || /\b(remove-item|del|erase|rd)\s/i.test(cmd)
     const reads = readsSecret(cmd) || /\b(Get-Content|gc|type)\s.*(\.env\b|credentials\.json|auth\.json)/i.test(cmd)
-    const found = [deletes && deletion,reads && secret]
+    const inner = [...ssh?.inner ?? [],...hc.inner].map(command=>decide('bash',{command},cwd,base))
+    const found = [hc.deny && block(hc.deny),ssh && access('SSH',ssh),access('Herdr em outra máquina',worstTarget(hc.hosts.map(classify))),
+      hc.ask && confirm(hc.ask),...inner,...hc.files.map(f=>inspect(f.path,'',f.write)),deletes && deletion,reads && secret]
     if (!restricted) return worst(found)
     if (deletes && /devflow\.json/i.test(cmd)) return manual
     if (/devflow\.json.*>|>.*devflow\.json|\b(set-content|out-file|add-content|move-item|copy-item|new-item|rename-item)\b|\b(remove-item|del|erase|rd)\s/i.test(cmd)) return manual

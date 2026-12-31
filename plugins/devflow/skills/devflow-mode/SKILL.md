@@ -1,6 +1,6 @@
 ---
 name: devflow-mode
-description: Troca ou mostra o modo do devflow nesta máquina (Dev, PO ou QA). Use em devflow-mode, quando o usuário pedir para trocar de modo ou perguntar em qual modo o devflow está, ou citar "modo PO", "modo Dev" ou "modo QA".
+description: Troca ou mostra o modo do devflow nesta máquina (Dev, Dev/Herdr, PO ou QA). Use em devflow-mode, quando o usuário pedir para trocar de modo ou perguntar em qual modo o devflow está, ou citar "modo PO", "modo Dev", "modo dev/herdr" ou "modo QA".
 ---
 
 # Devflow: modo
@@ -37,6 +37,7 @@ Leia `~/system-design/devflow.json` com Read e mostre:
 ```
 Modo atual: <Dev|PO|QA>
   Dev   <Ativo | Configurado | Inativo>
+  Dev/Herdr   <Ligado | Desligado>
   PO    <...>
   QA    <...>
 ```
@@ -45,19 +46,22 @@ Modo atual: <Dev|PO|QA>
 - **Configurado:** o modo está em `configured`, mas não é o atual. Config antiga sem `configured` e sem `po`, com pelo menos um projeto, conta como `["dev"]`.
 - **Inativo:** o modo não está em `configured`.
 - Modo Ativo que não está em `configured`: acrescente `· falta setup` e sugira `devflow-setup`.
+- **Dev/Herdr:** `Ligado` com `herdr.enabled: true`. Só tem efeito com o modo Dev ativo e dentro de um terminal do Herdr. Fora dele, o Dev funciona como sempre.
 - Sem arquivo: `Modo atual: Dev`, com Dev `Ativo · falta setup`.
 
-Termine listando as opções: `devflow-mode po`, `devflow-mode dev`, `devflow-mode qa`.
+Termine listando as opções: `devflow-mode po`, `devflow-mode dev`, `devflow-mode dev/herdr`, `devflow-mode qa`.
 
-## Com argumento (`po`, `dev` ou `qa`)
+## Com argumento (`po`, `dev`, `dev/herdr` ou `qa`)
 
-1. Se o argumento não for um desses três, diga os valores válidos e pare.
+1. `herdr` vale como `dev/herdr`. Se o argumento não for um desses, diga os valores válidos e pare.
 2. **Saindo do PO** (modo atual `po` e novo modo diferente): avise que as travas do PO saem (código liberado, GitHub liberado) e peça confirmação ao usuário **antes de gravar**. Sem confirmação, não grave.
    **Saindo do QA** (modo atual `qa` e novo modo diferente): do mesmo jeito, avise que as travas do QA saem (banco, Production, código e GitHub deixam de ser barrados pelo modo) e peça confirmação antes de gravar.
 3. Grave o `mode` no `devflow.json` **preservando todos os outros campos** (`projects`, `links`, `configured`, `po`, `qa` e qualquer outro). Leia o arquivo, troque só `mode` e escreva de volta com Edit (ou Write com o conteúdo completo).
+   - `dev/herdr` grava `mode: "dev"` e `herdr.enabled: true`, mantendo `herdr.sessions`. Nunca grave `dev/herdr` em `mode`: versões antigas do plugin bloqueariam tudo.
+   - `dev` grava `herdr.enabled: false` se o bloco `herdr` existir. `po` e `qa` não mexem no bloco.
 4. Se o arquivo não existir:
    - Para `po` ou `qa`: **não crie** o `devflow.json`. Mande o usuário para `devflow-setup po` ou `devflow-setup qa` (caminho do modo), que clona os projetos primeiro e grava o `devflow.json` com o `mode` no fim. Pare aqui.
-   - Para `dev`, crie `~/system-design/devflow.json` com:
+   - Para `dev` ou `dev/herdr`, crie `~/system-design/devflow.json` com:
 
    ```json
    { "version": 1, "mode": "dev", "projects": [], "links": [] }
@@ -65,6 +69,7 @@ Termine listando as opções: `devflow-mode po`, `devflow-mode dev`, `devflow-mo
 
    Crie a pasta `~/system-design/` se faltar.
 5. Confirme a troca em uma linha.
+6. Depois de ligar `dev/herdr`, rode `node "<base>/../devflow-herdr/scripts/sessao.mjs" verificar` e mostre o que está em `falta` e o `aviso`. Se `HC_TERMINAL_ID` estiver vazia, diga que a orquestração só começa em uma sessão do Claude Code aberta dentro do Herdr.
 
 ## Próximo passo
 

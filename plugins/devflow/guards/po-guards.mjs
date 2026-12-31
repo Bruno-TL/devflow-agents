@@ -25,7 +25,7 @@ export function poWrite(path, home, free = []) {
     const ok = free.some((r)=>r && inside(p, clean(r))) || inside(p, `${home}/docs/po`) || p === `${home}/system-design/devflow.json` || p === `${home}/system-design/.git/info/exclude`;
     return ok ? null : deny(`escrever em ${path}`);
 }
-function parse(cmd) {
+export function parse(cmd) {
     const segs = [];
     let cur = {
         words: [],
