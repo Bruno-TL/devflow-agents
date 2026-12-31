@@ -176,7 +176,7 @@ Peça `devflow-setup painel`. O setup mostra o que vai gravar e pede confirmaç�
 
 As cores são as do tema do Herdr e podem variar. Clique em um nó para ir à sessão, use a roda para o zoom e arraste para mover. O mapa só mostra: não abre, fecha nem responde sessões.
 
-Os subagentes chegam por dois avisos novos do plugin (`SubagentStart` e `SubagentStop`), que só agem dentro do Herdr e nunca guardam o texto do prompt. No Codex, confie neles em `/hooks` depois de atualizar o plugin; sem isso, o mapa mostra as sessões do Codex sem os subagentes delas.
+Os subagentes chegam por dois avisos novos do plugin (`SubagentStart` e `SubagentStop`), que só agem dentro do Herdr e nunca guardam o texto do prompt. No Codex, confie neles em `/hooks` depois de atualizar o plugin; sem isso, o mapa mostra as sessões do Codex sem os subagentes delas. O Codex informa só o tipo do subagente, sem descrição.
 
 ## Documentação do projeto desde a versão 1.5.0
 
