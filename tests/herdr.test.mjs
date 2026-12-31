@@ -31,7 +31,13 @@ test('a skill do orquestrador cobre o ciclo inteiro das sessões',()=>{
   const texto = skill('devflow-herdr')
   for (const comando of ['abrir','vigiar','conferir','encerrar','retomar','etapa']) assert.match(texto,new RegExp('sessao\\.mjs" '+comando),comando)
   for (const trecho of ['STATUS: PRONTO','../devflow/SKILL.md','Só o Claude Code orquestra','--renovar','--cliente','só para a sessão que o usuário autorizou','pergunte antes de trocar outro papel','- **dev-reviewer:**','| 7. Code Review Dev | dev-reviewer |']) assert.ok(texto.includes(trecho),trecho)
+  // O usuário escolhe a execução ao aprovar o plano; subagentes com revisão por tarefa é o padrão.
+  for (const trecho of ['Execução: subagentes','Execução: direta','superpowers:subagent-driven-development','superpowers:executing-plans','(padrão)']) assert.ok(texto.includes(trecho),trecho)
+  // Qualquer estágio pode abrir subagente; o limite do papel vale também para ele.
+  assert.match(texto,/\*\*Subagentes:\*\* qualquer papel pode abrir/)
+  assert.doesNotMatch(texto,/nem abra subagente|sem subagentes/)
   assert.doesNotMatch(texto,/sleep/)
+  assert.match(texto,/sessao\.mjs" concluir --exec/)
   assert.ok(texto.split('\n').length <= 150)
 })
 test('as outras skills sabem do modo',()=>{
@@ -43,5 +49,11 @@ test('as outras skills sabem do modo',()=>{
   assert.match(readme,/nove skills/)
   assert.doesNotMatch(readme,/oito/)
   assert.match(readme,/^\| devflow-herdr \|/m)
-  for (const dir of ['.claude-plugin','.codex-plugin']) assert.equal(JSON.parse(fs.readFileSync(`plugins/devflow/${dir}/plugin.json`,'utf8')).version,'1.7.0')
+  for (const dir of ['.claude-plugin','.codex-plugin']) assert.equal(JSON.parse(fs.readFileSync(`plugins/devflow/${dir}/plugin.json`,'utf8')).version,'1.8.0')
+})
+test('o setup oferece o painel do Herdr, com confirmação e volta',()=>{
+  const secao = skill('devflow-setup').split('## Painel do Herdr')[1]?.split('\n## ')[0] ?? ''
+  for (const trecho of ['painel.mjs" verificar','painel.mjs" instalar','ativar','voltar','confirma','mods/devflow-mapa','layouts/devflow.json']) assert.ok(secao.includes(trecho),trecho)
+  assert.match(skill('devflow-mode'),/Painel do Herdr/)
+  assert.match(fs.readFileSync('README.md','utf8'),/^### Painel do Herdr desde a versão 1\.8\.0$/m)
 })

@@ -69,7 +69,7 @@ Termine listando as opções: `devflow-mode po`, `devflow-mode dev`, `devflow-mo
 
    Crie a pasta `~/system-design/` se faltar.
 5. Confirme a troca em uma linha.
-6. Depois de ligar `dev/herdr`, rode `node "<base>/../devflow-herdr/scripts/sessao.mjs" verificar` e mostre o que está em `falta` e o `aviso`. Se `HC_TERMINAL_ID` estiver vazia, diga que a orquestração só começa em uma sessão do Claude Code aberta dentro do Herdr.
+6. Depois de ligar `dev/herdr`, rode `node "<base>/../devflow-herdr/scripts/sessao.mjs" verificar` e mostre o que está em `falta` e o `aviso`. Se `HC_TERMINAL_ID` estiver vazia, diga que a orquestração só começa em uma sessão do Claude Code aberta dentro do Herdr. Diga em uma linha que `devflow-setup painel` instala o painel com pastas e mapa (seção Painel do Herdr do setup).
 
 ## Próximo passo
 

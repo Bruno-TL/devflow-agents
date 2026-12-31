@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "palette": [
+    { "title": "Mostrar ou esconder o painel do DevFlow", "command": "layout.toggle", "args": { "id": "devflow-painel" }, "words": "devflow mapa pastas agentes" }
+  ]
+}
