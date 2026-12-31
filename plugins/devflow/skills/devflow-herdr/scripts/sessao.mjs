@@ -244,7 +244,7 @@ function etapa({exec,args:[numero]}) {
 // Fim da feature: sem o rótulo, o mapa volta a mostrar as sessões abertas.
 function concluir({exec}) {
   obrigatorio(exec)
-  const marcados = vivos().filter(t=>t.labels?.['devflow.exec'] === exec)
+  const marcados = hc('ls','--label','devflow.exec='+exec).terminals
   for (const t of marcados) hc('label',t.address,'devflow.exec=')
   return {concluida:exec,terminais:marcados.length}
 }
