@@ -89,8 +89,8 @@ export function montarSessoes(terminais,espaco,agora) {
 }
 
 // Medidas na escala 1. Posições são o canto do quadrado; o nome fica centrado embaixo.
-export const LADO = 36, SUB = 24
-const TEXTO = 84, ALTURA = 67, TEXTO_SUB = 76, ALTURA_SUB = 52, COLUNA = 92
+export const LADO = 36, SUB = 24, ALTURA = 67, ALTURA_SUB = 52
+const TEXTO = 84, TEXTO_SUB = 76, COLUNA = 92
 const COLUNAS = {tarefa:0,planner:1,'plan-reviewer':2,builder:3,reviewer:4,corrigir:5.2,'dev-reviewer':5.2,finalizar:6.2}
 const FILEIRAS = {corrigir:0,'dev-reviewer':2,finalizar:2}
 const caixaNo = p => ({x:p.x-(TEXTO-LADO)/2,y:p.y,w:TEXTO,h:ALTURA})

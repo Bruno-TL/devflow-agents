@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { dispor, escolherExec, montar, montarSessoes } from '../plugins/devflow/skills/devflow-setup/painel/modelo.js'
 
 const AGORA = 10_000_000_000, MIN = 60_000, exec = '/docs/2026-12-31-loja-filtro-implementation'
@@ -167,4 +168,22 @@ test('sessões soltas também ficam sem cruzar, com subagentes como folhas',()=>
   const d = dispor(g,{largura:900,altura:176})
   assert.equal(d.compacto,false)
   semCruzar(g,d)
+})
+
+const painel = 'plugins/devflow/skills/devflow-setup/painel/'
+test('o painel não fixa cor nem age sobre sessões',()=>{
+  const main = fs.readFileSync(painel+'main.js','utf8')
+  assert.doesNotMatch(main,/#[0-9a-f]{3,8}\b/i)
+  assert.doesNotMatch(main,/terminal\.(kill|run|write|new|send)|writeTextFile|\bexec\(|\bhc\(/)
+  assert.deepEqual([...main.matchAll(/run\('([^']+)'/g)].map(m=>m[1]).sort(),['pane.focus','tab.new'])
+  const mod = JSON.parse(fs.readFileSync(painel+'mod.json','utf8'))
+  assert.equal(mod.place,'none')
+  assert.deepEqual(mod.palette.map(p=>[p.command,p.args]),[['layout.toggle',{id:'devflow-painel'}]])
+})
+
+test('os ícones próprios do mapa existem',()=>{
+  for (const {icone} of montar(estado(1),[orq()],AGORA).nos) {
+    const nome = /^mods\/devflow-mapa\/(.+)$/.exec(icone)?.[1]
+    if (nome) assert.match(fs.readFileSync(painel+nome,'utf8'),/^<svg /)
+  }
 })
