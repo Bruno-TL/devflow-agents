@@ -28,9 +28,9 @@ export function nomear(exec,papel) {
   return slug.slice(0,31-papel.length).replace(/^-|-$/g,'')+'-'+papel
 }
 
-export function argumentos({papel,cliente,model,cwd,add,nome,espaco,aba,prompt}) {
+export function argumentos({papel,cliente,model,cwd,add,nome,espaco,aba,exec,prompt}) {
   const modelo = model ? ['--model',model] : [], pastas = add.flatMap(p=>['--add-dir',p])
-  return ['run','--bg','--name',nome,'--cwd',cwd,...espaco ? ['--label','herdr.space='+espaco,'--label','herdr.tab='+aba] : [],'--','env','DEVFLOW_SESSAO='+papel,
+  return ['run','--bg','--name',nome,'--cwd',cwd,...espaco ? ['--label','herdr.space='+espaco,'--label','herdr.tab='+aba] : [],'--label','devflow.exec='+exec,'--','env','DEVFLOW_SESSAO='+papel,
     ...cliente === 'codex' ?
       ['codex','--no-daemon',...modelo,'-c','model_reasoning_effort=high','--sandbox','workspace-write','--ask-for-approval','on-request',...pastas,prompt] :
       ['claude',...modelo,...pastas,'--',prompt]]
@@ -44,6 +44,8 @@ function hc(...args) {
     falha('hc '+args[0]+' falhou: '+((error.stderr || error.stdout || '').trim() || error.code || 'resposta inesperada'))
   }
 }
+// O mapa do DevFlow no Herdr acha a feature por este rótulo. Sem ele, só o mapa perde.
+const marcar = exec => { try { hc('label',process.env.HC_TERMINAL_ID,'devflow.exec='+exec) } catch {} }
 const sumiu = error => /not_found/.test(error.message)
 const vivos = () => hc('ls').terminals
 // O endereço também conta: outro terminal pode ter pegado o mesmo nome depois.
@@ -127,8 +129,9 @@ Depois rode: hc send ${eu} "${papel}: <STATUS> ${resultado}"`
   // O mesmo id sempre: as sessões da feature abrem lado a lado, em uma aba só delas.
   const aba = 'tb'+createHash('sha256').update(exec).digest('hex').slice(0,32)
   const antes = papel.endsWith('reviewer') ? Object.fromEntries(novos.map(p=>[p.pasta,impressao(p.pasta,exec)])) : undefined
-  const {address:endereco} = hc(...argumentos({papel,cliente,model,cwd,add,nome,espaco,aba,prompt}))
+  const {address:endereco} = hc(...argumentos({papel,cliente,model,cwd,add,nome,espaco,aba,exec,prompt}))
   estado.orquestrador = eu
+  marcar(exec)
   estado.projetos = [...estado.projetos.filter(p=>!novos.some(q=>q.pasta === p.pasta)),...novos]
   estado.sessoes.push({n,papel,nome,endereco,cliente,modelo:model,nivel:tier,tentativa:Number(tentativa),pasta:cwd,instrucoes,resultado,aberta:true,antes})
   gravar(exec,estado)
@@ -190,6 +193,10 @@ function conferir({exec,opcoes,args:[nome]}) {
 
 function encerrar({exec,args:[nome]}) {
   const estado = obrigatorio(exec), sessao = aberta(estado,nome), lista = vivos(), minha = viva(sessao,lista)
+  sessao.subagentes = 0
+  try {
+    sessao.subagentes = Object.keys(hc('get',sessao.endereco).labels ?? {}).filter(k=>k.startsWith('devflow.sub.')).length
+  } catch {}
   if (minha) hc('kill',nome)
   try {
     if (minha || !lista.some(t=>t.name === nome)) hc('rm',nome)
@@ -220,6 +227,7 @@ function retomar({exec}) {
     }
   }
   estado.orquestrador = eu
+  marcar(exec)
   gravar(exec,estado)
   return {etapa:estado.etapa,vivas,reabrir,...surdas.length ? {aviso:'Não receberam o endereço novo: '+surdas.join(', ')} : {}}
 }
@@ -228,6 +236,7 @@ function etapa({exec,args:[numero]}) {
   if (!/^[1-9]$/.test(numero ?? '')) falha('a etapa vai de 1 a 9.')
   const estado = obrigatorio(exec)
   estado.etapa = Number(numero)
+  marcar(exec)
   gravar(exec,estado)
   return {etapa:estado.etapa}
 }

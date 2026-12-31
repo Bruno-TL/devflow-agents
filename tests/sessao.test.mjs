@@ -84,11 +84,12 @@ test('nome cabe no limite do hc',()=>{
 })
 
 test('argumentos do hc para cada cliente',()=>{
-  const base = {papel:'planner',model:'m',cwd:'/p',add:['/q'],nome:'n',espaco:'sp1',aba:'tb1',prompt:'oi'}
-  assert.deepEqual(argumentos({...base,cliente:'codex'}),['run','--bg','--name','n','--cwd','/p','--label','herdr.space=sp1','--label','herdr.tab=tb1','--','env','DEVFLOW_SESSAO=planner',
+  const base = {papel:'planner',model:'m',cwd:'/p',add:['/q'],nome:'n',espaco:'sp1',aba:'tb1',exec:'/e',prompt:'oi'}
+  assert.deepEqual(argumentos({...base,cliente:'codex'}),['run','--bg','--name','n','--cwd','/p','--label','herdr.space=sp1','--label','herdr.tab=tb1','--label','devflow.exec=/e','--','env','DEVFLOW_SESSAO=planner',
     'codex','--no-daemon','--model','m','-c','model_reasoning_effort=high','--sandbox','workspace-write','--ask-for-approval','on-request','--add-dir','/q','oi'])
-  assert.deepEqual(argumentos({...base,cliente:'claude',papel:'builder'}).slice(11),['env','DEVFLOW_SESSAO=builder','claude','--model','m','--add-dir','/q','--','oi'])
+  assert.deepEqual(argumentos({...base,cliente:'claude',papel:'builder'}).slice(13),['env','DEVFLOW_SESSAO=builder','claude','--model','m','--add-dir','/q','--','oi'])
   assert.ok(!argumentos({...base,cliente:'claude',model:null}).includes('--model'))
+  assert.ok(argumentos({...base,cliente:'claude',espaco:undefined}).includes('devflow.exec=/e'))
 })
 
 test('sem o arquivo de instruções, mostra o caminho e não abre nada',t=>{
@@ -180,7 +181,7 @@ test('sem space no terminal, abre sem rótulo e avisa',t=>{
   f.instruir('01','planner')
   f.hc({get:{labels:{}}})
   assert.match(saida(f.abrir('planner')).aviso,/space/)
-  assert.ok(!f.chamadas('run')[0].includes('--label'))
+  assert.ok(!f.chamadas('run')[0].some(a=>a.startsWith('herdr.')))
 })
 
 test('--cliente troca o cliente só nesta sessão',t=>{
@@ -412,4 +413,30 @@ test('verificar lista o que falta, também fora do Herdr',t=>{
   fs.writeFileSync(path.join(f.home,'.codex/config.toml'),'[plugins."devflow@devflow-agents"]\nenabled = true\n')
   out = verificar()
   assert.deepEqual([out.pronto.length,out.falta],[4,[]])
+})
+
+test('abrir, etapa e retomar marcam a execução no orquestrador, e a falha não impede nada',t=>{
+  const f = fixture(t), marca = ['label','t3','devflow.exec='+f.exec]
+  f.instruir('01','builder')
+  f.instruir('02','reviewer')
+  saida(f.abrir('builder'))
+  assert.deepEqual(f.chamadas('label'),[marca])
+  saida(f.run('etapa','3','--exec',f.exec))
+  saida(f.run('retomar','--exec',f.exec))
+  assert.deepEqual(f.chamadas('label'),[marca,marca,marca])
+  f.hc({label:{error:{kind:'internal'}}})
+  assert.equal(saida(f.abrir('reviewer')).nome,'loja-filtro-reviewer')
+})
+
+test('encerrar guarda quantos subagentes a sessão usou',t=>{
+  const f = comSessao(t)
+  f.hc({ls:{terminals:viva},get:{labels:{'devflow.sub.a':'{}','devflow.sub.b':'{}','herdr.space':'sp1'}}})
+  saida(f.run('encerrar',nome,'--exec',f.exec))
+  assert.equal(f.estado().sessoes[0].subagentes,2)
+  const ordem = f.chamadas().map(a=>a[0])
+  assert.ok(ordem.lastIndexOf('get') < ordem.indexOf('kill'))
+  const g = comSessao(t)
+  g.hc({ls:{terminals:viva},get:{error:{kind:'not_found'}}})
+  saida(g.run('encerrar',nome,'--exec',g.exec))
+  assert.equal(g.estado().sessoes[0].subagentes,0)
 })
