@@ -53,6 +53,10 @@ export function approve(id,home=os.homedir()) {
   return true
 }
 
+export function refuse(id,home=os.homedir()) {
+  if (place(id,home)) fs.rmSync(place(id,home),{force:true})
+}
+
 // Quem conseguir remover o arquivo usa a liberação: duas chamadas ao mesmo tempo não passam.
 export function consume(event,home=os.homedir()) {
   const id = idOf(event)

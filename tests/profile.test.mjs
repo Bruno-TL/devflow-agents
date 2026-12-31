@@ -12,11 +12,14 @@ function fixture(t){
   t.after(()=>fs.rmSync(home,{recursive:true,force:true}))
   const file = path.join(home,'system-design/devflow.json')
   fs.mkdirSync(path.dirname(file))
+  const {HC_TERMINAL_ID,DEVFLOW_SESSAO,...clean} = process.env
+  const runIn = (env,...args)=>spawnSync(process.execPath,[script,...args],{
+    encoding:'utf8',env:{...clean,HOME:home,USERPROFILE:home,...env}
+  })
   return {
-    set: mode=>fs.writeFileSync(file,JSON.stringify({version:1,projects:[],mode})),
-    run: (...args)=>spawnSync(process.execPath,[script,...args],{
-      encoding:'utf8',env:{...process.env,HOME:home,USERPROFILE:home}
-    })
+    set: (mode,herdr)=>fs.writeFileSync(file,JSON.stringify({version:1,projects:[],mode,herdr})),
+    run: (...args)=>runIn({},...args),
+    runIn
   }
 }
 
@@ -51,4 +54,31 @@ test('paradas independentes e combinadas',t=>{
   assert.match(run('dev','--stop-caveman').stdout,/Caveman=off .* Ponytail=full/)
   assert.match(run('dev','--stop-ponytail').stdout,/Caveman=on .* Ponytail=off/)
   assert.match(run('dev','--stop-caveman','--stop-ponytail').stdout,/Caveman=off .* Ponytail=off/)
+})
+
+test('em Dev, a primeira linha diz o papel da sessão no Herdr',t=>{
+  const {set,run,runIn}=fixture(t)
+  const first=result=>result.stdout.split('\n')[0]
+  assert.match(first(run('auto')),/ \| herdr=off$/)
+  set('dev',{enabled:true})
+  const boss=runIn({HC_TERMINAL_ID:'t3'},'auto')
+  assert.match(first(boss),/ \| herdr=orquestrador$/)
+  assert.match(boss.stdout,/devflow-herdr/)
+  const child=runIn({HC_TERMINAL_ID:'t9',DEVFLOW_SESSAO:'builder'},'auto')
+  assert.match(first(child),/ \| herdr=sessao:builder$/)
+  assert.match(child.stdout,/Sessão builder do Herdr.*Não abra outras sessões/)
+  assert.doesNotMatch(child.stdout,/devflow-herdr/)
+  assert.equal(runIn({DEVFLOW_SESSAO:'chefe'},'auto').status,1)
+})
+
+test('bloco herdr inválido para o modo Dev e não atrapalha PO e QA',t=>{
+  const {set,run,runIn}=fixture(t)
+  for(const mode of ['dev','po','qa']){
+    set(mode,{enabled:'sim'})
+    const result=runIn({HC_TERMINAL_ID:'t3'},'auto')
+    assert.equal(result.status,mode==='dev'?1:0)
+    if(mode==='dev') assert.match(result.stderr,/herdr/)
+    else assert.doesNotMatch(result.stdout,/herdr=/)
+  }
+  assert.equal(run('auto').status,0)
 })

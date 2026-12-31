@@ -32,6 +32,7 @@ Para configurar projetos, comunicação entre eles e os documentos de cada proje
 
 Leia ~/system-design/devflow.json se existir. Sem arquivo use dev. Se inválido, pare e informe.
 Para po ou qa carregue devflow-po ou devflow-qa com a tarefa e encerre este roteiro.
+Perfil com `herdr=orquestrador` no Claude Code: carregue `devflow-herdr` com a tarefa e siga por ela. Com `herdr=sessao:<papel>`: siga só as instruções recebidas, sem percorrer os estágios.
 Em dev, localize o projeto pelo caminho mais específico que contém o diretório atual. Em worktree, compare com a cópia principal: a primeira linha de `git worktree list`.
 Leia o system-design do projeto pelo mapa `docs.files` do devflow.json, a partir da raiz da sessão (`git rev-parse --show-toplevel`; se o `path` cadastrado é subpasta do repositório, a mesma subpasta), e, por ele, só os documentos relevantes. Sem mapa ou com arquivo ausente, siga os links do AGENTS.md do projeto e depois procure em docs/ e doc/. Sem documentos, siga normal.
 Quando faltar uma skill externa, execute a etapa diretamente e indique a limitação.
@@ -82,7 +83,7 @@ Siga na ordem. Só pule um estágio se o usuário pedir ou se a skill do estági
   - Nomes: `YYYY-MM-DD-<projeto>-<feature>.md` em specs e plans, `YYYY-MM-DD-<projeto>-<feature>-implementation/` em sdd. O DevFlow recusa Write/Edit fora dessas pastas.
   - Nunca commite arquivos de `<docs.dir>/superpowers/`, mesmo que a skill do Superpowers mande.
   - Antes do primeiro arquivo, rode `git -C <path do projeto> check-ignore <arquivo>`. Se a pasta não estiver ignorada, proponha a linha no `.gitignore`. Se o usuário recusar, siga sem `git add`.
-- **Sem SSH para staging/homolog/produção.** Nunca use `ssh`, `scp`, `sftp`, `rsync` remoto, `ssh-add` nem leia chaves (`~/.ssh`, `id_*`, `.pem`, `.ppk`). Se precisar de algo de um servidor, peça ao usuário para rodar com `! <comando>` e colar a saída.
+- **SSH só com permissão.** `ssh`, `scp`, `sftp` e `rsync` remoto para homologação, staging, produção ou ambiente não reconhecido pedem permissão ao usuário (mesmo em auto mode). Antes, diga em uma linha o que vai fazer no servidor e por quê. Se ele recusar, não tente outro caminho: peça para rodar com `! <comando>` e colar a saída. Nunca use `ssh-add` nem leia chaves (`~/.ssh`, `id_*`, `.pem`, `.ppk`). Nunca grave endereço de servidor em config, documento ou resultado.
 - **Deletes só com confirmação.** `rm`, `git clean/rm/branch -D/reset --hard`, `docker rm/volume rm/prune`, `DROP/TRUNCATE/DELETE FROM`, `artisan migrate:fresh/db:wipe`, `redis-cli del/flush*` e tools MCP de delete pedem aprovação da pessoa (mesmo em auto mode). Antes, diga em uma linha o que vai apagar e por quê.
 
 - **Big O (estágio 6):** invoque `devflow-big-o` pedindo o modo Pipeline sobre `git diff <base>...HEAD` mais o que não foi commitado, incluindo quem chama o que mudou.

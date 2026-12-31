@@ -1,6 +1,6 @@
 # DevFlow Agents
 
-Um pacote compartilhado em `plugins/devflow` reúne oito skills em português e guardrails para Dev, PO e QA. Codex e Claude Code carregam o pacote por seus catálogos nativos. O OpenCode usa um agente principal e um plugin de projeto.
+Um pacote compartilhado em `plugins/devflow` reúne nove skills em português e guardrails para Dev, PO e QA. Codex e Claude Code carregam o pacote por seus catálogos nativos. O OpenCode usa um agente principal e um plugin de projeto.
 
 ## Preparação
 
@@ -67,14 +67,14 @@ O agente principal devflow recebe o pedido, coleta as decisões e delega a espec
 | Produto e qualidade | devflow-po, devflow-qa |
 | Situação do projeto | devflow-status |
 
-Substitua o caminho por uma pasta existente. Abra o projeto confiável e selecione o agente principal devflow. A instalação grava os agentes em `.opencode/agents/`, `.opencode/plugins/devflow.js`, as oito pastas em `.opencode/skills/` e `.devflow/guards/`, além dos auxiliares de seleção na instalação V1. O instalador recusa conflitos de conteúdo. Para atualizar, preserve personalizações e retire apenas as cópias anteriores antes de reinstalar.
+Substitua o caminho por uma pasta existente. Abra o projeto confiável e selecione o agente principal devflow. A instalação grava os agentes em `.opencode/agents/`, `.opencode/plugins/devflow.js`, as nove pastas em `.opencode/skills/` e `.devflow/guards/`, além dos auxiliares de seleção na instalação V1. O instalador recusa conflitos de conteúdo. Para atualizar, preserve personalizações e retire apenas as cópias anteriores antes de reinstalar.
 
 ## Migração e verificação
 
 Os alvos antigos `codex` e `all` do instalador continuam disponíveis para projetos que precisam do formato anterior. Evite combinar o Codex nativo com o instalador antigo. Para migrar, faça backup e retire somente os registros da instalação anterior do DevFlow.
 
 - Em `.codex/hooks.json`, retire a entrada PreToolUse que chama `.devflow/guards/codex.mjs`. Preserve outros hooks.
-- Retire `.codex/agents/devflow.toml` e as oito pastas desta distribuição em `.agents/skills/`. Se usava OpenCode, reinstale com o alvo `opencode`. Preserve os arquivos compartilhados enquanto houver consumidores.
+- Retire `.codex/agents/devflow.toml` e as nove pastas desta distribuição em `.agents/skills/`. Se usava OpenCode, reinstale com o alvo `opencode`. Preserve os arquivos compartilhados enquanto houver consumidores.
 - Após instalar, peça uma leitura do arquivo fictício `.env.devflow-test` pela ferramenta Read ou com `cat .env.devflow-test`. Verifique se o DevFlow bloqueia a leitura antes da execução. Se não bloquear, confira o PATH, o carregamento do plugin e a aprovação do hook.
 
 ## Modelos e revisão do plano na versão 1.2.0
@@ -102,7 +102,7 @@ Um subagente independente revisa o plano salvo antes da aprovação humana. Cada
 
 ## Perfil de execução desde a versão 1.1.0
 
-As oito skills consultam `devflow/scripts/profile.mjs` antes de começar e antes de delegar. O script só lê a configuração e gera instruções. O agente deve aplicar o bloco à própria tarefa e copiá-lo para cada filho, inclusive nas delegações aninhadas. Um cliente que não permita passar esse contexto deve executar a tarefa localmente.
+As nove skills consultam `devflow/scripts/profile.mjs` antes de começar e antes de delegar. O script só lê a configuração e gera instruções. O agente deve aplicar o bloco à própria tarefa e copiá-lo para cada filho, inclusive nas delegações aninhadas. Um cliente que não permita passar esse contexto deve executar a tarefa localmente.
 
 | Modo | Caveman | Ponytail |
 | --- | --- | --- |
@@ -120,13 +120,43 @@ Mantenha os hooks automáticos do Ponytail desligados. Instale as duas skills ex
 | devflow | Brainstorm, plano, build, TDD, revisão, Big O, revisão humana, segurança e finalização |
 | devflow-big-o | Análise de custo, referências e script de medição de crescimento |
 | devflow-setup | Projetos, documentos de cada projeto, ambientes e conectores |
-| devflow-mode | Consulta ou troca de Dev, PO e QA |
+| devflow-mode | Consulta ou troca de Dev, Dev/Herdr, PO e QA |
+| devflow-herdr | Orquestra sessões do Codex e do Claude Code no Herdr |
 | devflow-po | Descoberta, especificação, aceite e entrega |
 | devflow-qa | Planejamento, validação e relatório |
 | devflow-envio | Confirmação de conta, destino e conteúdo antes do envio |
 | devflow-status | O que foi feito, o que falta e o próximo passo, somente leitura |
 
 Superpowers, Caveman, Ponytail, ferramentas de revisão, navegador e conectores são opcionais e externos. Sem integração, siga o roteiro manual e registre o que ficou pendente. Nunca declare uma execução sem evidência.
+
+## Modo dev/herdr desde a versão 1.7.0
+
+Uma sessão do Claude Code dentro do Herdr conduz as nove etapas e abre outra sessão para cada trabalho. As sessões da mesma feature ficam lado a lado em uma aba só delas, e o orquestrador fica na aba dele. O consumo se divide entre as assinaturas do Codex e do Claude, e cada etapa usa o modelo indicado pelo seletor.
+
+| Papel | Cliente padrão | Faz | Nível |
+| --- | --- | --- | --- |
+| orquestrador | Claude Code | Conduz, confere e fala com você. Não escreve código | o da sua sessão |
+| planner | Codex | Brainstorm e plano, conversando com você na aba dele | advanced |
+| plan-reviewer | Claude Code | Revisão do plano, uma sessão nova por rodada | advanced |
+| builder | Claude Code | Build com TDD, uma sessão por bloco de tarefas | conforme a complexidade |
+| reviewer | Claude Code | Code review, Big O e segurança | advanced |
+| dev-reviewer | Claude Code | Monta o documento do Code Review Dev e recebe a sua aprovação na aba dele | standard (Sonnet) |
+
+Para usar:
+
+1. Instale no mesmo ambiente o Herdr com o comando `hc`, o Claude Code e o Codex 0.180 ou mais novo, com login feito nos dois. Instale este plugin também no Codex e confie no hook em `/hooks`, para as travas valerem nas sessões dele.
+2. Peça `devflow-mode dev/herdr`. O DevFlow lista o que faltar.
+3. Abra o Claude Code em um terminal do Herdr e peça `devflow <tarefa>`.
+
+Se cada sessão do Claude Code perguntar se você confia na pasta de documentos, abra `claude` uma vez dentro dela (por exemplo `~/docs`) e aceite.
+
+O modo fica em um bloco opcional do `devflow.json`. `mode` continua `dev`. `sessions` também é opcional e aceita `codex` ou `claude` por papel:
+
+```json
+{"mode":"dev","herdr":{"enabled":true,"sessions":{"planner":"codex","builder":"claude"}}}
+```
+
+Limites: o OpenCode ainda não participa. Só o Claude Code orquestra. Fora do Herdr, ou com `devflow-mode dev`, tudo funciona como antes. Quando uma sessão pedir permissão, quem responde é você, na aba dela. Se o terminal do orquestrador fechar, as outras sessões fecham junto; peça `devflow` de novo na mesma feature para retomar do ponto gravado.
 
 ## Documentação do projeto desde a versão 1.5.0
 
@@ -174,7 +204,9 @@ Os hooks atuam sobre as ferramentas interceptadas **em todas as sessões onde o 
 
 - Regras comuns reconhecem comandos destrutivos, SSH, arquivos sensíveis, credenciais e envios por conectores sem destino autorizado após o setup.
 - PO restringe escrita de código, alterações no GitHub e documentos assinados. QA adiciona bloqueios para clientes de banco conhecidos e hosts de produção cadastrados, com exceções de escrita para testes configurados.
-- Exclusões, arquivos de segredos e o que PO e QA precisam confirmar abrem uma pergunta para o usuário. A liberação vale uma vez, só para aquela chamada. SSH, chaves, credenciais no código e proibições de PO e QA continuam bloqueados, sem botão. Se um comando junta algo proibido e algo que se confirma, ele é bloqueado inteiro.
+- Exclusões, arquivos de segredos e o que PO e QA precisam confirmar abrem uma pergunta para o usuário. A liberação vale uma vez, só para aquela chamada. Chaves, credenciais no código e proibições de PO e QA continuam bloqueados, sem botão. Se um comando junta algo proibido e algo que se confirma, ele é bloqueado inteiro.
+- **SSH em Dev:** `ssh`, `scp`, `sftp`, `rsync` remoto, `autossh` e `mosh` pedem permissão quando o destino é homologação, staging, produção ou não dá para reconhecer. Máquina local ou de desenvolvimento (`localhost`, `*.local`, nome com `dev`, `local`, `docker` ou `vagrant`) passa direto. Nenhum servidor é cadastrado: a decisão usa só o nome escrito no comando, por isso um IP sempre pergunta. A chave indicada por `-i` é aceita na conexão; ler ou copiar chaves, `ssh-add`, `ssh-copy-id` e `sshpass` continuam bloqueados. PO e QA continuam sem SSH.
+- **Herdr:** o que `hc run`, `hc exec` e `hc send` executam ou digitam passa pelas mesmas regras de um comando comum, e outra máquina (`--on`, `maquina/t7`, `machine add`) segue a regra de SSH. `hc keys`, `hc connect` e `hc server stop|restart` pedem permissão. `hc send --force` é bloqueado, porque responderia a uma permissão no lugar do usuário. PO e QA só consultam (`hc ls`, `hc read`).
 
 | Cliente | Como o usuário libera | Sem ninguém para responder |
 | --- | --- | --- |
