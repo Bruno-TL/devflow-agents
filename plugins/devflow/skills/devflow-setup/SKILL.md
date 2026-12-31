@@ -57,6 +57,17 @@ O alcance vale para Dev, PO e QA.
 
 Siga [Setup de modelos](../devflow/models.md#setup-de-modelos) antes de escolher o caminho Dev, PO ou QA. Para um pedido só de modelos, encerre após validar a escolha. Preserve models em toda gravação posterior, inclusive P7 e Q9. Dentro de um projeto, com `models` já gravado, só trate de modelos se o usuário pedir.
 
+## Painel do Herdr
+
+Opcional, para quem usa `dev/herdr` com o Herdr desktop. É um pedido próprio: não faça o resto do setup.
+
+1. Rode `node "<base>/scripts/painel.mjs" verificar`. Se falhar, mostre o motivo e pare.
+2. Diga o que vai acontecer na `pasta` informada: grava `mods/devflow-mapa` (o mapa) e, se não existir, `layouts/devflow.json` (cópia do layout padrão com o painel embaixo). Um layout `devflow` já existente fica como está; mudanças feitas dentro de `mods/devflow-mapa` são substituídas. Só siga depois que o usuário confirmar.
+3. Rode `node "<base>/scripts/painel.mjs" instalar`.
+4. Pergunte se quer trocar para o layout agora. Com o sim, rode o comando de `ativar`. Informe o de `voltar`.
+
+Para desfazer: rode o comando de `voltar` e, com a confirmação do usuário, apague `mods/devflow-mapa` e `layouts/devflow.json`. Nunca altere os layouts e painéis que vêm com o Herdr.
+
 ## 1. Estado atual
 
 Leia `~/system-design/devflow.json` com Read. O pedido explícito vence o `mode`: use o `mode` só quando o usuário não disser Dev, PO ou QA. Pediram Dev com `mode` em `po` ou `qa`: as travas barram a escrita nos projetos, então peça para trocar antes com `devflow-mode dev`.

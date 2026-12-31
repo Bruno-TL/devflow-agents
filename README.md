@@ -158,6 +158,26 @@ O modo fica em um bloco opcional do `devflow.json`. `mode` continua `dev`. `sess
 
 Limites: o OpenCode ainda não participa. Só o Claude Code orquestra. Fora do Herdr, ou com `devflow-mode dev`, tudo funciona como antes. Quando uma sessão pedir permissão, quem responde é você, na aba dela. Se o terminal do orquestrador fechar, as outras sessões fecham junto; peça `devflow` de novo na mesma feature para retomar do ponto gravado.
 
+### Painel do Herdr desde a versão 1.8.0
+
+Para o Herdr desktop. Embaixo dos terminais, em cerca de 20% da altura, aparecem as pastas do projeto do terminal em foco e um mapa com os estágios, as sessões e os subagentes da feature. Sem feature em andamento, o mapa mostra as sessões abertas e quem abriu quem.
+
+Peça `devflow-setup painel`. O setup mostra o que vai gravar e pede confirmação. Ele cria um layout separado, `devflow`; o padrão do Herdr não muda, e `ctrl-shift-l` alterna entre os layouts. Na busca de comandos do Herdr, "Mostrar ou esconder o painel do DevFlow" libera o espaço.
+
+| No mapa | Significa |
+| --- | --- |
+| borda verde | pronto |
+| borda azul | trabalhando |
+| borda âmbar | esperando uma permissão sua |
+| borda vermelha | erro |
+| borda neutra | sessão parada, por exemplo esperando a sua resposta |
+| borda tracejada | ainda não abriu |
+| número no canto | subagentes; clique para ver quais |
+
+As cores são as do tema do Herdr e podem variar. Clique em um nó para ir à sessão, use a roda para o zoom e arraste para mover. O mapa só mostra: não abre, fecha nem responde sessões.
+
+Os subagentes chegam por dois avisos novos do plugin (`SubagentStart` e `SubagentStop`), que só agem dentro do Herdr e nunca guardam o texto do prompt. No Codex, confie neles em `/hooks` depois de atualizar o plugin; sem isso, o mapa mostra as sessões do Codex sem os subagentes delas.
+
 ## Documentação do projeto desde a versão 1.5.0
 
 O `devflow-setup` cria, a partir do código e com sua aprovação, até seis documentos na pasta `docs` de cada projeto: `system-design.md`, `architecture.md`, `design-system.md`, `database.md`, `api-integration.md` e `infrastructure.md`. Eles são versionados com o projeto. O `AGENTS.md` fica curto e aponta para eles, e o `CLAUDE.md` importa o `AGENTS.md`. As regras completas estão em [Documentos do projeto](plugins/devflow/skills/devflow-setup/project-docs.md).

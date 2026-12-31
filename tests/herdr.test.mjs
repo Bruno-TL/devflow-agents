@@ -48,5 +48,11 @@ test('as outras skills sabem do modo',()=>{
   assert.match(readme,/nove skills/)
   assert.doesNotMatch(readme,/oito/)
   assert.match(readme,/^\| devflow-herdr \|/m)
-  for (const dir of ['.claude-plugin','.codex-plugin']) assert.equal(JSON.parse(fs.readFileSync(`plugins/devflow/${dir}/plugin.json`,'utf8')).version,'1.7.0')
+  for (const dir of ['.claude-plugin','.codex-plugin']) assert.equal(JSON.parse(fs.readFileSync(`plugins/devflow/${dir}/plugin.json`,'utf8')).version,'1.8.0')
+})
+test('o setup oferece o painel do Herdr, com confirmação e volta',()=>{
+  const secao = skill('devflow-setup').split('## Painel do Herdr')[1]?.split('\n## ')[0] ?? ''
+  for (const trecho of ['painel.mjs" verificar','painel.mjs" instalar','ativar','voltar','confirma','mods/devflow-mapa','layouts/devflow.json']) assert.ok(secao.includes(trecho),trecho)
+  assert.match(skill('devflow-mode'),/Painel do Herdr/)
+  assert.match(fs.readFileSync('README.md','utf8'),/^### Painel do Herdr desde a versão 1\.8\.0$/m)
 })
