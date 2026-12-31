@@ -31,6 +31,8 @@ test('a skill do orquestrador cobre o ciclo inteiro das sessões',()=>{
   const texto = skill('devflow-herdr')
   for (const comando of ['abrir','vigiar','conferir','encerrar','retomar','etapa']) assert.match(texto,new RegExp('sessao\\.mjs" '+comando),comando)
   for (const trecho of ['STATUS: PRONTO','../devflow/SKILL.md','Só o Claude Code orquestra','--renovar','--cliente','só para a sessão que o usuário autorizou','pergunte antes de trocar outro papel','- **dev-reviewer:**','| 7. Code Review Dev | dev-reviewer |']) assert.ok(texto.includes(trecho),trecho)
+  // O usuário escolhe a execução ao aprovar o plano; subagentes com revisão por tarefa é o padrão.
+  for (const trecho of ['Execução: subagentes','Execução: direta','superpowers:subagent-driven-development','superpowers:executing-plans','(padrão)']) assert.ok(texto.includes(trecho),trecho)
   assert.doesNotMatch(texto,/sleep/)
   assert.ok(texto.split('\n').length <= 150)
 })

@@ -138,7 +138,7 @@ Uma sessão do Claude Code dentro do Herdr conduz as nove etapas e abre outra se
 | orquestrador | Claude Code | Conduz, confere e fala com você. Não escreve código | o da sua sessão |
 | planner | Codex | Brainstorm e plano, conversando com você na aba dele | advanced |
 | plan-reviewer | Claude Code | Revisão do plano, uma sessão nova por rodada | advanced |
-| builder | Claude Code | Build com TDD, uma sessão por bloco de tarefas | conforme a complexidade |
+| builder | Claude Code | Build com TDD. Ao aprovar o plano, você escolhe: subagentes com revisão em cada tarefa (padrão) ou execução direta | conforme a complexidade |
 | reviewer | Claude Code | Code review, Big O e segurança | advanced |
 | dev-reviewer | Claude Code | Monta o documento do Code Review Dev e recebe a sua aprovação na aba dele | standard (Sonnet) |
 

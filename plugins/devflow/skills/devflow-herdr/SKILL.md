@@ -83,7 +83,7 @@ Ao entrar em cada uma, rode `node "<base>/scripts/sessao.mjs" etapa <1-9> --exec
 | Etapa | Quem | Sai quando |
 |---|---|---|
 | 1. Brainstorm | planner | o usuário aprovou o design na aba do planner e a spec está gravada |
-| 2. Plano | o mesmo planner, depois plan-reviewer | `APROVADO` do revisor e aprovação do usuário aqui, com você |
+| 2. Plano | o mesmo planner, depois plan-reviewer | `APROVADO` do revisor, aprovação do usuário aqui, com você, e escolha da execução |
 | 3 e 4. Build e TDD | builder, uma sessão por bloco | todas as tarefas prontas, testes passando |
 | 5. Code review | reviewer | achados tratados e conferidos pelo mesmo reviewer |
 | 6. Big O | o mesmo reviewer | regra **Big O** do devflow |
@@ -95,7 +95,10 @@ Ao entrar em cada uma, rode `node "<base>/scripts/sessao.mjs" etapa <1-9> --exec
 
 - **planner:** use `superpowers:brainstorming` e depois `superpowers:writing-plans`; se faltarem, faça a etapa direto. Converse com o usuário nesta aba. Grave spec e plano nos caminhos indicados, sem commitar. Em cada tarefa do plano, marque `Complexidade: simple|medium|complex` e `Projeto: <nome>`. Não ofereça a execução nem abra subagente para revisar: isso é do orquestrador.
 - **plan-reviewer:** confira cobertura dos requisitos, escopo, ordem, dependências, riscos, testes e critérios de conclusão. Não edite nada além do resultado. Comece os detalhes com `APROVADO` ou `AJUSTAR`. Para cada problema, dê tarefa, impacto e correção objetiva.
-- **builder:** faça só as tarefas indicadas, com `superpowers:executing-plans` e `superpowers:test-driven-development`, sem subagentes e sem a revisão final dessas skills. Um commit local por tarefa, sem push nem merge. No resultado, liste commits, testes rodados com a saída final e desvios do plano.
+- **builder:** faça só as tarefas indicadas, com `superpowers:test-driven-development` e conforme a execução escolhida:
+  - `Execução: subagentes`: use `superpowers:subagent-driven-development`. Cada tarefa tem um subagente que implementa e outro que revisa; só passe para a próxima com a revisão resolvida. Uma tarefa por vez. Escolha o modelo de cada subagente com `scripts/models.mjs claude <build|review> <complexidade> <tentativa>`, no caminho indicado. Se o cliente não tiver subagentes, devolva `PERGUNTA`.
+  - `Execução: direta`: use `superpowers:executing-plans`, sem subagentes.
+  - Nas duas, sem a revisão final dessas skills, que é da etapa 5, e com os arquivos de trabalho em `<exec>`, nunca em `.superpowers/` no projeto. Um commit local por tarefa, sem push nem merge. No resultado, liste commits, testes rodados com a saída final e desvios do plano.
 - **reviewer:** não edite código. Revise o intervalo de commits indicado. Classifique cada achado como crítico, importante ou menor, com arquivo, linha e correção. O orquestrador pede depois, nesta mesma sessão, `devflow-big-o` em modo Pipeline e `security-review`; releia só o que tiver mudado.
 - **dev-reviewer:** não edite código. Siga a regra **Code Review Dev** do devflow: leia o diff, os resumos e os blocos de Big O indicados e monte o documento no caminho indicado. Mostre o resumo ao usuário nesta aba, tire as dúvidas dele e espere a decisão. Marque `Aprovado` só com a resposta explícita dele. Comece os detalhes com `APROVADO` ou `AJUSTAR` e liste cada ajuste pedido.
 
@@ -105,9 +108,10 @@ Cada rodada usa um plan-reviewer **novo**: encerre o anterior antes. Com `AJUSTA
 
 ### Build
 
+- Ao pedir a aprovação do plano, pergunte como executar e recomende uma opção, por tamanho e dependência entre as tarefas: **subagentes com revisão em cada tarefa** (padrão), ou **direta com uma revisão no fim**, que gasta menos. Se o usuário já escolheu, preserve. Escreva a escolha nas instruções do builder, com o caminho absoluto de `models.mjs`.
 - Antes, prepare a branch ou worktree em cada projeto da feature.
-- Um bloco são tarefas seguidas do mesmo projeto e da mesma complexidade, até cinco. Um bloco por vez: só uma sessão escreve no código.
-- Achado de revisão volta ao último builder, se ainda estiver vivo, ou a um novo. Cada nova correção do mesmo achado soma um na tentativa. A partir da quarta, o script sobe o nível do modelo.
+- Com subagentes, um bloco são as tarefas seguidas do mesmo projeto: abra o builder com `medium`, porque ele só coordena. Na direta, um bloco são tarefas seguidas do mesmo projeto e da mesma complexidade, até cinco. Um bloco por vez: só uma sessão escreve no código.
+- Achado da etapa 5 volta ao último builder, com execução direta, se ainda estiver vivo, ou a um novo. Cada nova correção do mesmo achado soma um na tentativa. A partir da quarta, o script sobe o nível do modelo.
 
 ### Code Review Dev
 
