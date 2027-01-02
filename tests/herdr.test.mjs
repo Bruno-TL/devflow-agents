@@ -38,6 +38,8 @@ test('a skill do orquestrador cobre o ciclo inteiro das sessões',()=>{
   assert.doesNotMatch(texto,/nem abra subagente|sem subagentes/)
   assert.doesNotMatch(texto,/sleep/)
   assert.match(texto,/sessao\.mjs" concluir --exec/)
+  // Sessão nova só para papel do Codex; o do Claude roda dentro do orquestrador.
+  for (const trecho of ['Só papel do **Codex** abre sessão','`onde: "subagente"`','`onde: "conversa"`']) assert.ok(texto.includes(trecho),trecho)
   assert.ok(texto.split('\n').length <= 150)
 })
 test('as outras skills sabem do modo',()=>{
@@ -49,7 +51,7 @@ test('as outras skills sabem do modo',()=>{
   assert.match(readme,/nove skills/)
   assert.doesNotMatch(readme,/oito/)
   assert.match(readme,/^\| devflow-herdr \|/m)
-  for (const dir of ['.claude-plugin','.codex-plugin']) assert.equal(JSON.parse(fs.readFileSync(`plugins/devflow/${dir}/plugin.json`,'utf8')).version,'1.8.0')
+  for (const dir of ['.claude-plugin','.codex-plugin']) assert.equal(JSON.parse(fs.readFileSync(`plugins/devflow/${dir}/plugin.json`,'utf8')).version,'1.9.0')
 })
 test('o setup oferece o painel do Herdr, com confirmação e volta',()=>{
   const secao = skill('devflow-setup').split('## Painel do Herdr')[1]?.split('\n## ')[0] ?? ''

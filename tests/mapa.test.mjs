@@ -40,6 +40,29 @@ test('a situação vem da sessão viva e da etapa',()=>{
   assert.deepEqual([7,8].map(e=>em(e,'dev-reviewer','idle')),['parada','pronto'])
 })
 
+test('papel sem terminal acompanha o orquestrador, e o clique leva a ele',()=>{
+  const local = (papel,extra)=>sessao(papel,{endereco:null,...extra})
+  const em = (etapa,papel,o,extra)=>no(montar(estado(etapa,local(papel,extra)),[orq(o)],AGORA),papel)
+  assert.deepEqual([em(5,'reviewer',{status:'working'}).situacao,em(5,'reviewer',{status:'working'}).terminal],['trabalhando','t1'])
+  assert.equal(em(6,'reviewer',{status:'working'}).detalhe,'Big O')
+  assert.equal(em(5,'reviewer',{status:'blocked'}).situacao,'permissao')
+  assert.equal(em(7,'dev-reviewer',{status:'idle'}).situacao,'parada')
+  assert.equal(em(5,'builder',{status:'idle'}).situacao,'pronto')
+  assert.equal(em(3,'builder',{status:'working'},{aberta:false}).situacao,'pronto')
+  assert.equal(no(montar(estado(5,local('reviewer')),[],AGORA),'reviewer').situacao,'erro','sem orquestrador, parou antes da hora')
+  // Subagente em segundo plano: o orquestrador está parado, mas há trabalho. Ele aparece uma vez só, na tarefa.
+  const labels = {...orq().labels,'devflow.sub.a':sub('working',AGORA-MIN)}
+  const g = montar(estado(5,local('reviewer')),[orq({labels})],AGORA)
+  assert.deepEqual([no(g,'reviewer').situacao,no(g,'reviewer').subs.length,no(g,'tarefa').subs.length],['trabalhando',0,1])
+})
+
+test('builder subagente aberto depois do build acende o Corrigir, com o reviewer parado',()=>{
+  const local = (papel,extra)=>sessao(papel,{endereco:null,...extra})
+  const g = montar(estado(5,local('reviewer'),local('builder',{n:5})),[orq({status:'working'})],AGORA)
+  assert.deepEqual(['corrigir','reviewer','builder'].map(id=>no(g,id).situacao),['trabalhando','parada','pronto'])
+  assert.deepEqual([no(g,'corrigir').terminal,no(g,'corrigir').subs],['t1',[]])
+})
+
 test('vale a última sessão do papel, conferida por nome e endereço',()=>{
   const antiga = sessao('plan-reviewer',{n:2,endereco:'x',aberta:false}), nova = sessao('plan-reviewer',{n:3})
   const g = montar(estado(2,antiga,nova),[orq(),viva('plan-reviewer',{status:'working'})],AGORA)

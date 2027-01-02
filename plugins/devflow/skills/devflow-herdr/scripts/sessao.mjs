@@ -12,6 +12,7 @@ import { readConfig, route } from '../../devflow/scripts/models.mjs'
 const PERFIL = fileURLToPath(new URL('../../devflow/scripts/profile.mjs',import.meta.url))
 const ETAPAS = {planner:['plan'],'plan-reviewer':['plan-review'],builder:['build'],reviewer:['review','big-o','security'],
   'dev-reviewer':['finish']} // nível standard: Sonnet no Claude Code
+const CONVERSA = ['planner','dev-reviewer'] // falam com o usuário: no Claude, quem faz é o próprio orquestrador
 const NIVEIS = ['inherit','fast','standard','advanced']
 const EXEC = /^\d{4}-\d{2}-\d{2}-(.+)-implementation$/
 const falha = texto => { throw new Error('DevFlow: '+texto) }
@@ -28,12 +29,9 @@ export function nomear(exec,papel) {
   return slug.slice(0,31-papel.length).replace(/^-|-$/g,'')+'-'+papel
 }
 
-export function argumentos({papel,cliente,model,cwd,add,nome,espaco,aba,exec,prompt}) {
-  const modelo = model ? ['--model',model] : [], pastas = add.flatMap(p=>['--add-dir',p])
+export function argumentos({papel,model,cwd,add,nome,espaco,aba,exec,prompt}) {
   return ['run','--bg','--name',nome,'--cwd',cwd,...espaco ? ['--label','herdr.space='+espaco,'--label','herdr.tab='+aba] : [],'--label','devflow.exec='+exec,'--','env','DEVFLOW_SESSAO='+papel,
-    ...cliente === 'codex' ?
-      ['codex','--no-daemon',...modelo,'-c','model_reasoning_effort=high','--sandbox','workspace-write','--ask-for-approval','on-request',...pastas,prompt] :
-      ['claude',...modelo,...pastas,'--',prompt]]
+    'codex','--no-daemon',...model ? ['--model',model] : [],'-c','model_reasoning_effort=high','--sandbox','workspace-write','--ask-for-approval','on-request',...add.flatMap(p=>['--add-dir',p]),prompt]
 }
 
 function hc(...args) {
@@ -103,39 +101,49 @@ function impressao(projeto,exec) {
   return createHash('sha256').update(JSON.stringify([head,git(raiz,'status','--porcelain','-uno',...fora),rastreados,soltos])).digest('hex')
 }
 
+// Só papel do Codex abre terminal. O do Claude é registrado e roda dentro do orquestrador, sem endereço.
 function abrir({exec,opcoes,args:[papel,complexidade,tentativa],cfg}) {
   if (!papeis.includes(papel)) falha('papel inválido. Use '+papeis.join(', '))
   const cliente = opcoes.cliente ?? herdrConfig(cfg).sessions[papel]
   if (!['codex','claude'].includes(cliente)) falha('cliente inválido: '+cliente)
   const cwd = pasta(opcoes.cwd,'--cwd'), extras = (opcoes.add ?? []).map(p=>pasta(p,'--add'))
-  const {tier,model} = escolher(cfg,papel,cliente,complexidade,Number(tentativa))
+  const onde = cliente === 'codex' ? 'sessao' : CONVERSA.includes(papel) ? 'conversa' : 'subagente'
+  const {tier,model:escolhido} = escolher(cfg,papel,cliente,complexidade,Number(tentativa))
+  const model = onde === 'conversa' ? null : escolhido // a conversa segue com o modelo que já tem
   const estado = ler(exec) ?? {versao:1,etapa:1,projetos:[],sessoes:[]}
   const n = Math.max(0,...estado.sessoes.map(s=>s.n))+1
   const prefixo = path.join(exec,String(n).padStart(2,'0')+'-'+papel)
   const instrucoes = prefixo+'-instrucoes.md', resultado = prefixo+'-resultado.md'
-  if (!fs.existsSync(instrucoes)) falha('escreva antes as instruções em '+instrucoes)
+  if (onde !== 'conversa' && !fs.existsSync(instrucoes)) falha('escreva antes as instruções em '+instrucoes)
   const nome = nomear(exec,papel)
-  if (vivos().some(t=>t.name === nome)) falha('já existe uma sessão viva com o nome '+nome+'. Encerre-a ou continue nela.')
-  const eu = process.env.HC_TERMINAL_ID, espaco = hc('get',eu).labels?.['herdr.space']
+  if (vivos().some(t=>t.name === nome) || estado.sessoes.some(s=>s.nome === nome && s.aberta && !s.endereco)) falha('já existe uma sessão viva com o nome '+nome+'. Encerre-a ou continue nela.')
+  const eu = process.env.HC_TERMINAL_ID
   const estilos = ['stop-caveman','stop-ponytail'].filter(o=>opcoes[o]).map(o=>'--'+o)
   const perfil = execFileSync(process.execPath,[PERFIL,'auto',...estilos],{encoding:'utf8',env:{...process.env,DEVFLOW_SESSAO:papel}})
   const prompt = `${perfil}
-Papel: ${papel}. Orquestrador: ${eu}.
+Papel: ${papel}. ${onde === 'sessao' ? `Orquestrador: ${eu}.` : `Você é um subagente do orquestrador. Ao rodar profile.mjs, use DEVFLOW_SESSAO=${papel} antes do comando. Não rode sessao.mjs.
+Trabalhe em: ${[cwd,...extras].join(', ')}.`}
 Leia as instruções em ${instrucoes}.
 Ao terminar, ou se travar, grave o resultado em ${resultado}: primeira linha "STATUS: PRONTO", "STATUS: PERGUNTA" ou "STATUS: BLOQUEADO"; depois "## Resumo" com até 10 linhas; depois os detalhes. Não escreva credenciais nem endereços de servidor.
-Depois rode: hc send ${eu} "${papel}: <STATUS> ${resultado}"`
-  const add = [cwd,...extras].some(p=>dentro(exec,p)) ? extras : [...extras,exec]
+${onde === 'sessao' ? `Depois rode: hc send ${eu} "${papel}: <STATUS> ${resultado}"` : 'Depois responda só com o STATUS e o resumo.'}`
   const novos = projetos([cwd,...extras])
-  // O mesmo id sempre: as sessões da feature abrem lado a lado, em uma aba só delas.
-  const aba = 'tb'+createHash('sha256').update(exec).digest('hex').slice(0,32)
   const antes = papel.endsWith('reviewer') ? Object.fromEntries(novos.map(p=>[p.pasta,impressao(p.pasta,exec)])) : undefined
-  const {address:endereco} = hc(...argumentos({papel,cliente,model,cwd,add,nome,espaco,aba,exec,prompt}))
+  let endereco = null, espaco
+  if (onde === 'sessao') {
+    espaco = hc('get',eu).labels?.['herdr.space']
+    const add = [cwd,...extras].some(p=>dentro(exec,p)) ? extras : [...extras,exec]
+    // O mesmo id sempre: as sessões da feature abrem lado a lado, em uma aba só delas.
+    const aba = 'tb'+createHash('sha256').update(exec).digest('hex').slice(0,32)
+    endereco = hc(...argumentos({papel,model,cwd,add,nome,espaco,aba,exec,prompt})).address
+  }
   estado.orquestrador = eu
   marcar(exec)
   estado.projetos = [...estado.projetos.filter(p=>!novos.some(q=>q.pasta === p.pasta)),...novos]
   estado.sessoes.push({n,papel,nome,endereco,cliente,modelo:model,nivel:tier,tentativa:Number(tentativa),pasta:cwd,instrucoes,resultado,aberta:true,antes})
   gravar(exec,estado)
-  return {nome,endereco,cliente,modelo:model,instrucoes,resultado,...espaco ? {} : {aviso:'Terminal sem space do Herdr: a sessão pode não aparecer como aba ao lado desta.'}}
+  if (onde === 'conversa') return {nome,onde,cliente,modelo:model}
+  if (onde === 'subagente') return {nome,onde,cliente,modelo:model,instrucoes,resultado,prompt}
+  return {nome,onde,endereco,cliente,modelo:model,instrucoes,resultado,...espaco ? {} : {aviso:'Terminal sem space do Herdr: a sessão pode não aparecer como aba ao lado desta.'}}
 }
 
 // Maior rodada com instruções `-N.md` desta sessão; a rodada 1 usa o caminho original.
@@ -152,6 +160,7 @@ function resultadoAtual(sessao) {
 
 async function vigiar({exec,args:[nome]}) {
   const sessao = aberta(obrigatorio(exec),nome)
+  if (!sessao.endereco) falha(nome+' não tem terminal: o Claude Code avisa quando o subagente termina.')
   const fim = status => ({nome,status,resultado:fs.existsSync(resultadoAtual(sessao))})
   const limite = Date.now()+Number(process.env.DEVFLOW_ESPERA_MS ?? 60_000)
   for (;;) {
@@ -192,7 +201,15 @@ function conferir({exec,opcoes,args:[nome]}) {
 }
 
 function encerrar({exec,args:[nome]}) {
-  const estado = obrigatorio(exec), sessao = aberta(estado,nome), lista = vivos(), minha = viva(sessao,lista)
+  const estado = obrigatorio(exec), sessao = aberta(estado,nome)
+  if (sessao.endereco) fechar(sessao)
+  sessao.aberta = false
+  gravar(exec,estado)
+  return {encerrada:nome}
+}
+
+function fechar(sessao) {
+  const {nome} = sessao, lista = vivos(), minha = viva(sessao,lista)
   sessao.subagentes = 0
   try {
     sessao.subagentes = Object.keys(hc('get',sessao.endereco).labels ?? {}).filter(k=>k.startsWith('devflow.sub.')).length
@@ -203,9 +220,6 @@ function encerrar({exec,args:[nome]}) {
   } catch (error) {
     if (!sumiu(error)) throw error
   }
-  sessao.aberta = false
-  gravar(exec,estado)
-  return {encerrada:nome}
 }
 
 function retomar({exec}) {
@@ -259,12 +273,11 @@ function verificar() {
   const config = path.join(homedir(),'.codex','config.toml')
   const itens = [
     ['hc',roda('hc','ls') !== undefined,'o Herdr não respondeu'],
-    ['claude',roda('claude','--version') !== undefined,'não encontrado no PATH'],
     ['codex',roda('codex','--help')?.includes('--no-daemon'),'ausente ou antigo: precisa aceitar --no-daemon (testado no 0.180)'],
     ['plugin DevFlow no Codex',fs.existsSync(config) && /^\[plugins\."?devflow@/m.test(fs.readFileSync(config,'utf8')),'não registrado em '+config]
   ]
   return {pronto:itens.filter(i=>i[1]).map(i=>i[0]),falta:itens.filter(i=>!i[1]).map(i=>i[0]+': '+i[2]),
-    aviso:'O login do Codex e do Claude Code só se confirma ao abrir a sessão.'}
+    aviso:'O login do Codex só se confirma ao abrir a sessão.'}
 }
 
 const COMANDOS = {abrir,vigiar,conferir,encerrar,retomar,etapa,concluir}
