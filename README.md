@@ -121,7 +121,7 @@ Mantenha os hooks automáticos do Ponytail desligados. Instale as duas skills ex
 | devflow-big-o | Análise de custo, referências e script de medição de crescimento |
 | devflow-setup | Projetos, documentos de cada projeto, ambientes e conectores |
 | devflow-mode | Consulta ou troca de Dev, Dev/Herdr, PO e QA |
-| devflow-herdr | Orquestra sessões do Codex e do Claude Code no Herdr |
+| devflow-herdr | Orquestra o fluxo no Herdr, com sessões do Codex e subagentes do Claude |
 | devflow-po | Descoberta, especificação, aceite e entrega |
 | devflow-qa | Planejamento, validação e relatório |
 | devflow-envio | Confirmação de conta, destino e conteúdo antes do envio |
@@ -131,16 +131,16 @@ Superpowers, Caveman, Ponytail, ferramentas de revisão, navegador e conectores 
 
 ## Modo dev/herdr desde a versão 1.7.0
 
-Uma sessão do Claude Code dentro do Herdr conduz as nove etapas e abre outra sessão para cada trabalho. As sessões da mesma feature ficam lado a lado em uma aba só delas, e o orquestrador fica na aba dele. O consumo se divide entre as assinaturas do Codex e do Claude, e cada etapa usa o modelo indicado pelo seletor.
+Uma sessão do Claude Code dentro do Herdr conduz as nove etapas. Desde a versão 1.9.0, ela só abre outra sessão para os papéis do Codex. Os do Claude rodam dentro dela: revisões e build como subagentes, e o que é conversa com você, na própria conversa. As sessões da mesma feature ficam lado a lado em uma aba só delas, e o orquestrador fica na aba dele. O consumo se divide entre as assinaturas do Codex e do Claude, e cada etapa usa o modelo indicado pelo seletor.
 
 | Papel | Cliente padrão | Faz | Nível |
 | --- | --- | --- | --- |
 | orquestrador | Claude Code | Conduz, confere e fala com você. Não escreve código | o da sua sessão |
-| planner | Codex | Brainstorm e plano, conversando com você na aba dele | advanced |
-| plan-reviewer | Claude Code | Revisão do plano, uma sessão nova por rodada | advanced |
+| planner | Codex | Brainstorm e plano, conversando com você na aba dele. Com `claude`, na conversa do orquestrador | advanced |
+| plan-reviewer | Claude Code | Revisão do plano, um agente novo por rodada | advanced |
 | builder | Claude Code | Build com TDD. Ao aprovar o plano, você escolhe: subagentes com revisão em cada tarefa (padrão) ou execução direta | conforme a complexidade |
 | reviewer | Claude Code | Code review, Big O e segurança | advanced |
-| dev-reviewer | Claude Code | Monta o documento do Code Review Dev e recebe a sua aprovação na aba dele | standard (Sonnet) |
+| dev-reviewer | Claude Code | Monta o documento do Code Review Dev e recebe a sua aprovação na conversa do orquestrador. Com `codex`, na aba dele | o da sua sessão; com `codex`, standard |
 
 Para usar:
 
@@ -148,9 +148,7 @@ Para usar:
 2. Peça `devflow-mode dev/herdr`. O DevFlow lista o que faltar.
 3. Abra o Claude Code em um terminal do Herdr e peça `devflow <tarefa>`.
 
-Se cada sessão do Claude Code perguntar se você confia na pasta de documentos, abra `claude` uma vez dentro dela (por exemplo `~/docs`) e aceite.
-
-O modo fica em um bloco opcional do `devflow.json`. `mode` continua `dev`. `sessions` também é opcional e aceita `codex` ou `claude` por papel:
+O modo fica em um bloco opcional do `devflow.json`. `mode` continua `dev`. `sessions` também é opcional e aceita `codex` ou `claude` por papel. `codex` abre sessão, `claude` roda dentro do orquestrador:
 
 ```json
 {"mode":"dev","herdr":{"enabled":true,"sessions":{"planner":"codex","builder":"claude"}}}
@@ -169,12 +167,12 @@ Peça `devflow-setup painel`. O setup mostra o que vai gravar e pede confirmaç�
 | borda verde | pronto |
 | borda azul | trabalhando |
 | borda âmbar | esperando uma permissão sua |
-| borda vermelha | erro, ou sessão que fechou antes de terminar a etapa |
+| borda vermelha | erro, ou papel que fechou antes de terminar a etapa |
 | borda neutra | sessão parada, por exemplo esperando a sua resposta |
 | borda tracejada | ainda não abriu |
 | número no canto | subagentes; clique para ver quais |
 
-As cores são as do tema do Herdr e podem variar. Clique em um nó para ir à sessão, use a roda para o zoom e arraste para mover. O mapa só mostra: não abre, fecha nem responde sessões.
+As cores são as do tema do Herdr e podem variar. Clique em um nó para ir à sessão. Papel do Claude leva ao orquestrador, e os subagentes dele aparecem na Tarefa. Use a roda para o zoom e arraste para mover. O mapa só mostra: não abre, fecha nem responde sessões.
 
 Os subagentes chegam por dois avisos novos do plugin (`SubagentStart` e `SubagentStop`), que só agem dentro do Herdr e nunca guardam o texto do prompt. No Codex, confie neles em `/hooks` depois de atualizar o plugin; sem isso, o mapa mostra as sessões do Codex sem os subagentes delas. O Codex informa só o tipo do subagente, sem descrição.
 

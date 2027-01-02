@@ -45,13 +45,20 @@ export function montar(estado,terminais,agora,exec) {
   const no = (id,nome,icone,t,situacao,detalhe,extra={}) => ({id,nome,icone,detalhe,situacao,terminal:t && !acabou(t) ? t.address : null,...t ? subagentes(t,agora) : {subs:[],encerrados:[]},...extra})
 
   const builder = ultima('builder'), tb = terminalDe(builder)
-  const corrigindo = etapa > 4 && etapa < 9 && tb && !acabou(tb) && ATIVA[tb.status]
+  // Papel do Claude não tem terminal: roda dentro do orquestrador, às vezes em segundo plano com ele parado.
+  const semTerminal = s => s?.aberta && !s.endereco
+  const noOrq = !orq ? 'erro' : ATIVA[orq.status] ?? (subagentes(orq,agora).subs.length ? 'trabalhando' : 'parada')
+  const corrigindo = etapa > 4 && etapa < 9 && (semTerminal(builder) ? orq && noOrq !== 'parada' && noOrq : tb && !acabou(tb) && ATIVA[tb.status])
   const papel = id => {
     const s = ultima(id), t = terminalDe(s), icone = `icons/${s?.cliente ?? (id === 'planner' ? 'codex' : 'claude')}.svg`
     if (!s) return no(id,NOMES[id],icone,null,'futuro','')
-    const texto = id === 'reviewer' && t?.status === 'working' && {6:'Big O',8:'Security'}[etapa] || (curto(s.modelo) ?? s.cliente)
+    const texto = id === 'reviewer' && (t?.status === 'working' || semTerminal(s)) && {6:'Big O',8:'Security'}[etapa] || (curto(s.modelo) ?? s.cliente)
     if (id === 'builder' && corrigindo) return no(id,NOMES[id],icone,null,'pronto',texto)
     const passou = PASSOU[id](etapa)
+    if (semTerminal(s)) {
+      const situacao = passou ? 'pronto' : id === 'reviewer' && corrigindo ? 'parada' : noOrq
+      return {...no(id,NOMES[id],icone,null,situacao,texto),terminal:orq?.address ?? null}
+    }
     // Aberta no estado, mas sem terminal: fechou antes de a etapa ser aceita.
     const situacao = !t || acabou(t) ? (s.aberta && !passou ? 'erro' : 'pronto') : ATIVA[t.status] ?? (passou ? 'pronto' : 'parada')
     return no(id,NOMES[id],icone,t,situacao,detalhar(texto,t,agora),t ? {} : {encerrados:s.subagentes ?? 0})
@@ -62,7 +69,7 @@ export function montar(estado,terminais,agora,exec) {
   return {titulo:`Estágio ${etapa}/9 · ${ETAPAS[etapa-1]}`,ligas:LIGAS,nos:[
     no('tarefa','Tarefa',meu('tarefa'),orq,!noFim && orq?.status === 'blocked' ? 'permissao' : 'pronto',feature ?? 'você'),
     ...['planner','plan-reviewer','builder','reviewer'].map(papel),
-    corrigindo ? no('corrigir','Corrigir',meu('corrigir'),tb,corrigindo,detalhar('builder',tb,agora)) :
+    corrigindo ? {...no('corrigir','Corrigir',meu('corrigir'),tb,corrigindo,detalhar('builder',tb,agora)),terminal:(tb ?? orq).address} :
       no('corrigir','Corrigir',meu('corrigir'),null,revisao && builder?.n > revisao.n ? 'pronto' : 'futuro','builder'),
     papel('dev-reviewer'),
     no('finalizar','Finalizar',meu('finalizar'),noFim ? orq : null,noFim ? ATIVA[orq?.status] ?? 'parada' : 'futuro','você decide',{subs:[],encerrados:[]})

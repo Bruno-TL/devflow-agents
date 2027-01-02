@@ -23,7 +23,9 @@ console.log(JSON.stringify(r ?? {}))
 process.exit(r?.error ? 1 : 0)
 `
 
-function fixture(t,herdr={enabled:true}) {
+// Quase todos os testes tratam de sessões, que só existem para papéis do Codex.
+const todosCodex = {enabled:true,sessions:{'plan-reviewer':'codex',builder:'codex',reviewer:'codex','dev-reviewer':'codex'}}
+function fixture(t,herdr=todosCodex) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(),'devflow sessão '))
   t.after(()=>fs.rmSync(home,{recursive:true,force:true}))
   const bin = path.join(home,'bin'), cwd = path.join(home,'loja ação'), exec = path.join(home,'docs/sdd/2026-12-30-loja-filtro-implementation')
@@ -83,13 +85,12 @@ test('nome cabe no limite do hc',()=>{
   assert.ok(longo.length <= 32 && /^[a-z0-9-]+-plan-reviewer$/.test(longo) && !longo.includes('--'),longo)
 })
 
-test('argumentos do hc para cada cliente',()=>{
+test('argumentos do hc para abrir o Codex',()=>{
   const base = {papel:'planner',model:'m',cwd:'/p',add:['/q'],nome:'n',espaco:'sp1',aba:'tb1',exec:'/e',prompt:'oi'}
-  assert.deepEqual(argumentos({...base,cliente:'codex'}),['run','--bg','--name','n','--cwd','/p','--label','herdr.space=sp1','--label','herdr.tab=tb1','--label','devflow.exec=/e','--','env','DEVFLOW_SESSAO=planner',
+  assert.deepEqual(argumentos(base),['run','--bg','--name','n','--cwd','/p','--label','herdr.space=sp1','--label','herdr.tab=tb1','--label','devflow.exec=/e','--','env','DEVFLOW_SESSAO=planner',
     'codex','--no-daemon','--model','m','-c','model_reasoning_effort=high','--sandbox','workspace-write','--ask-for-approval','on-request','--add-dir','/q','oi'])
-  assert.deepEqual(argumentos({...base,cliente:'claude',papel:'builder'}).slice(13),['env','DEVFLOW_SESSAO=builder','claude','--model','m','--add-dir','/q','--','oi'])
-  assert.ok(!argumentos({...base,cliente:'claude',model:null}).includes('--model'))
-  assert.ok(argumentos({...base,cliente:'claude',espaco:undefined}).includes('devflow.exec=/e'))
+  assert.ok(!argumentos({...base,model:null}).includes('--model'))
+  assert.ok(argumentos({...base,espaco:undefined}).includes('devflow.exec=/e'))
 })
 
 test('sem o arquivo de instruções, mostra o caminho e não abre nada',t=>{
@@ -106,7 +107,7 @@ test('abre a sessão, monta o prompt e registra o estado',t=>{
   f.instruir('01','planner')
   const out = saida(f.abrir('planner'))
   const instrucoes = path.join(f.exec,'01-planner-instrucoes.md'), resultado = path.join(f.exec,'01-planner-resultado.md')
-  assert.deepEqual(out,{nome:'loja-filtro-planner',endereco:'t7',cliente:'codex',modelo:'gpt-6.3-astra',instrucoes,resultado})
+  assert.deepEqual(out,{nome:'loja-filtro-planner',onde:'sessao',endereco:'t7',cliente:'codex',modelo:'gpt-6.3-astra',instrucoes,resultado})
   assert.deepEqual(f.chamadas('get'),[['get','t3']])
   const [args,...resto] = f.chamadas('run')
   assert.equal(resto.length,0)
@@ -189,7 +190,7 @@ test('--cliente troca o cliente só nesta sessão',t=>{
   f.instruir('01','planner')
   const antes = fs.readFileSync(f.config,'utf8')
   const out = saida(f.abrir('planner','--cliente','claude'))
-  assert.deepEqual([out.cliente,out.modelo],['claude','opus'])
+  assert.deepEqual([out.cliente,out.onde],['claude','conversa'])
   assert.equal(fs.readFileSync(f.config,'utf8'),antes)
   recusa(f.abrir('planner','--cliente','opencode'),/cliente/)
 })
@@ -400,9 +401,8 @@ test('verificar lista o que falta, também fora do Herdr',t=>{
   const f = fixture(t)
   const falso = (nome,ajuda)=>fs.writeFileSync(path.join(f.bin,nome),`#!${process.execPath}\nconsole.log(${JSON.stringify(ajuda)})`,{mode:0o755})
   const verificar = ()=>saida(f.runIn({HC_TERMINAL_ID:'',PATH:f.bin},'verificar'))
-  falso('claude','2.1.358')
   let out = verificar()
-  assert.deepEqual(out.pronto,['hc','claude'])
+  assert.deepEqual(out.pronto,['hc'])
   assert.match(out.falta.join('\n'),/^codex/m)
   assert.match(out.falta.join('\n'),/plugin DevFlow no Codex/)
   assert.match(out.aviso,/login/)
@@ -412,7 +412,7 @@ test('verificar lista o que falta, também fora do Herdr',t=>{
   fs.mkdirSync(path.join(f.home,'.codex'))
   fs.writeFileSync(path.join(f.home,'.codex/config.toml'),'[plugins."devflow@devflow-agents"]\nenabled = true\n')
   out = verificar()
-  assert.deepEqual([out.pronto.length,out.falta],[4,[]])
+  assert.deepEqual([out.pronto.length,out.falta],[3,[]])
 })
 
 test('abrir, etapa e retomar marcam a execução no orquestrador, e a falha não impede nada',t=>{
@@ -450,4 +450,58 @@ test('concluir tira a feature do mapa, sem tocar em outra',t=>{
   assert.deepEqual(f.chamadas('label').slice(antes),[['label','t3','devflow.exec='],['label',viva[0].address,'devflow.exec=']])
   assert.deepEqual(f.chamadas('ls').at(-1),['ls','--label','devflow.exec='+f.exec])
   assert.equal(f.chamadas('kill').length,0)
+})
+
+test('papel do Claude vira subagente: registra e devolve o prompt, sem abrir terminal',t=>{
+  const f = fixture(t,{enabled:true})
+  recusa(f.abrir('reviewer'),/01-reviewer-instrucoes\.md/)
+  f.instruir('01','reviewer')
+  const out = saida(f.abrir('reviewer','--add',f.home,'--stop-caveman'))
+  const instrucoes = path.join(f.exec,'01-reviewer-instrucoes.md'), resultado = path.join(f.exec,'01-reviewer-resultado.md')
+  const {prompt,...resto} = out
+  assert.deepEqual(resto,{nome,onde:'subagente',cliente:'claude',modelo:'opus',instrucoes,resultado})
+  assert.match(prompt.split('\n')[0],/^DevFlow \| modo=dev \| Caveman=off .*herdr=sessao:reviewer$/)
+  for (const parte of [instrucoes,resultado,f.cwd,f.home,'STATUS: PRONTO','DEVFLOW_SESSAO=reviewer']) assert.ok(prompt.includes(parte),parte)
+  assert.doesNotMatch(prompt,/hc send/)
+  assert.equal(f.chamadas('run').length,0)
+  assert.deepEqual(f.chamadas('label'),[['label','t3','devflow.exec='+f.exec]])
+  const [s] = f.estado().sessoes
+  assert.deepEqual([s.papel,s.endereco,s.cliente,s.modelo,s.aberta],['reviewer',null,'claude','opus',true])
+})
+
+test('planner e dev-reviewer do Claude ficam na conversa do orquestrador, sem instruções',t=>{
+  const f = fixture(t,{enabled:true,sessions:{planner:'claude'}})
+  for (const papel of ['planner','dev-reviewer'])
+    assert.deepEqual(saida(f.abrir(papel)),{nome:'loja-filtro-'+papel,onde:'conversa',cliente:'claude',modelo:null})
+  assert.equal(f.chamadas('run').length,0)
+  assert.deepEqual(f.estado().sessoes.map(s=>[s.papel,s.endereco,s.modelo]),[['planner',null,null],['dev-reviewer',null,null]])
+})
+
+test('conferir, vigiar e encerrar com subagente não mexem em terminais',t=>{
+  const f = fixture(t,{enabled:true})
+  f.instruir('01','reviewer')
+  f.instruir('02','reviewer')
+  saida(f.abrir('reviewer'))
+  recusa(f.abrir('reviewer'),/Encerre/)
+  recusa(f.abrir('reviewer','--cliente','codex'),/Encerre/)
+  const conferir = ()=>saida(f.run('conferir',nome,'--exec',f.exec)).mudou
+  assert.deepEqual(conferir(),[])
+  fs.writeFileSync(path.join(f.cwd,'a.txt'),'b')
+  assert.deepEqual(conferir(),[f.cwd])
+  recusa(f.run('vigiar',nome,'--exec',f.exec),/subagente/)
+  // Um terminal alheio com o mesmo nome não pode ser fechado.
+  f.hc({ls:{terminals:viva}})
+  assert.deepEqual(saida(f.run('encerrar',nome,'--exec',f.exec)),{encerrada:nome})
+  assert.equal(f.chamadas('kill').length+f.chamadas('rm').length,0)
+  assert.equal(f.estado().sessoes[0].aberta,false)
+  f.hc({})
+  assert.match(saida(f.abrir('reviewer')).instrucoes,/02-reviewer/)
+})
+
+test('retomar lista para reabrir o subagente que estava em andamento',t=>{
+  const f = fixture(t,{enabled:true})
+  f.instruir('01','builder')
+  saida(f.abrir('builder'))
+  assert.deepEqual(saida(f.runIn({HC_TERMINAL_ID:'t30'},'retomar','--exec',f.exec)),{etapa:1,vivas:[],reabrir:['loja-filtro-builder']})
+  assert.equal(f.chamadas('send').length,0)
 })
